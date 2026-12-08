@@ -24,6 +24,7 @@ const shotsDir = join(__dirname, "..", "public", "shots");
 
 // Lijst moet synchroon blijven met src/App.tsx projects array.
 const sites = [
+  { name: "worktailored", url: "https://worktailored.com" },
   { name: "webdesign", url: "https://webdesign.bykick.nl" },
   { name: "aisolutions", url: "https://aisolutions.bykick.nl" },
   { name: "jarvis", url: "https://jarvis.bykick.nl" },

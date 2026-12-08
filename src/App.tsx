@@ -1,5 +1,16 @@
 const projects = [
   {
+    title: "WorkTailored",
+    tagline: "Personeelsplanning voor wisselende ploegen",
+    description:
+      "WorkTailored plant je ploegen over projecten en locaties, met een crew-app voor je mensen, uren uit de dienst en facturen uit goedgekeurde uren.",
+    tags: ["React", "Supabase", "Planning", "SaaS"],
+    href: "https://worktailored.com",
+    screenshot: "/shots/worktailored.webp",
+    accent: "from-blue-600 to-sky-400",
+    year: "2026",
+  },
+  {
     title: "Web Design by Kick",
     tagline: "AI-gedreven webdesign agency voor MKB",
     description:
