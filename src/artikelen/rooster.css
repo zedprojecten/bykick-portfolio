@@ -1,0 +1,188 @@
+.wt-rooster {
+  container-type: inline-size;
+  background: rgba(var(--label-d), 0.035);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+
+.wt-podium {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.4;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  background: #1b243d;
+}
+
+.wt-podium:active {
+  cursor: grabbing;
+}
+
+.wt-podium::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#07143321, #07143366),
+    url("/studio/projecten/worktailored/achtergrond.webp") center / cover;
+  transform: scale(1.09);
+  transition: transform 900ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.wt-podium[data-beeld="1"]::before {
+  transform: scale(1.16) translateX(-3%);
+}
+
+.wt-podium[data-beeld="2"]::before {
+  transform: scale(1);
+}
+
+.wt-podium img {
+  position: absolute;
+  width: 86%;
+  height: auto;
+  border-radius: 2% / 2.67%;
+  box-shadow:
+    0 2cqw 6cqw #09102045,
+    0 0 0 1px #0001;
+  pointer-events: none;
+  transition:
+    transform 560ms cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 260ms ease;
+}
+
+.wt-podium .wt-telefoon {
+  width: 30%;
+  border-radius: 15% / 7%;
+  box-shadow:
+    0 0 0 2px #151719,
+    0 1.6cqw 4cqw #02081870;
+}
+
+.wt-podium img[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateX(4cqw) scale(0.965);
+}
+
+.wt-podium img:has(~ [aria-hidden="false"]) {
+  transform: translateX(-4cqw) scale(0.965);
+}
+
+.wt-podium img[aria-hidden="false"] {
+  z-index: 1;
+  transition-delay: 80ms;
+}
+
+.wt-bediening {
+  display: flex;
+  align-items: center;
+  padding: 4px clamp(4px, 1.4cqw, 12px);
+  gap: 1cqw;
+}
+
+.wt-rooster button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 1cqw;
+  font: 400 clamp(12px, 2cqw, 15px)/1.5 var(--font-mono-2);
+  text-transform: uppercase;
+  color: var(--label-1);
+  cursor: pointer;
+}
+
+.wt-rooster button span {
+  padding: 1px 5px;
+  transition:
+    color 200ms,
+    background-color 200ms;
+}
+
+.wt-rooster button[aria-pressed="true"] span {
+  background: var(--selection-bg);
+  color: #000;
+}
+
+.wt-rooster button:focus-visible,
+.wt-rooster .wt-detail:focus-visible {
+  outline: 2px dotted currentColor;
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .wt-rooster button:hover {
+    outline: 2px dotted currentColor;
+    outline-offset: -3px;
+  }
+}
+
+.wt-vergroot {
+  margin-left: auto;
+  min-width: 44px;
+}
+
+.wt-rooster dialog {
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  background: var(--background-1);
+  color: var(--label-1);
+}
+
+.wt-rooster dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 4px 12px 12px;
+}
+
+.wt-rooster dialog button {
+  justify-self: end;
+  font-size: 15px;
+}
+
+.wt-detail {
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-content: safe center;
+}
+
+.wt-detail img {
+  display: block;
+  max-width: none;
+  margin-inline: auto;
+  width: auto;
+  height: auto;
+}
+
+.wt-detail img[width="424"] {
+  max-width: 100%;
+}
+
+@container (max-width: 550px) {
+  .wt-podium {
+    aspect-ratio: 1;
+  }
+
+  .wt-podium img {
+    width: 94%;
+  }
+
+  .wt-podium .wt-telefoon {
+    width: 42%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-podium::before,
+  .wt-podium img,
+  .wt-rooster button span {
+    transition: none;
+  }
+}

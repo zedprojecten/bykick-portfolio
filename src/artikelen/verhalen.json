@@ -1,0 +1,305 @@
+{
+  "worktailored": {
+    "intro": "I designed the WorkTailored planning board around a question you can ask while the phone is ringing. Who’s still missing from Tuesday’s crew?",
+    "sections": [
+      {
+        "heading": "Seven columns, one decision",
+        "body": "I gave each day a narrow strip of colour and a few words about its shifts. A planner can skim the whole week along that top edge. Reading down a column reveals the individual jobs, right through to the hours and costs at the bottom."
+      },
+      {
+        "heading": "A place for the missing person",
+        "body": "The smallest detail I care about is the empty shift. It takes up exactly as much space as an assigned one. A dotted outline and a plus sign sit where the portrait would usually go, with the trade and hours already in place."
+      },
+      {
+        "heading": "A conversation on site",
+        "body": "On a phone I wanted to leave room for a different kind of planning. In the call view, Nova reads back the day, time and role before adding a shift. I kept that exchange visible above the call controls so you can check what you just asked for."
+      }
+    ]
+  },
+  "haarlemwonen": {
+    "intro": "I designed HaarlemWonen around the way I’d look for a flat in Haarlem. I’d start with a neighbourhood and the rent I could afford.",
+    "sections": [
+      {
+        "heading": "From the canal to the front door",
+        "body": "I put a row of canal houses beside the search field. Once the listings begin, the camera moves indoors and each living room gets the same amount of space."
+      },
+      {
+        "heading": "Keeping the rent in sight",
+        "body": "On a phone, I stacked the listings in a single column. The neighbourhood and monthly rent sit just below each photograph, with a much smaller line for the floor area."
+      }
+    ]
+  },
+  "cc": {
+    "intro": "Compliance Checker pairs a short assessment with a planner. I gave the two screens very different reading speeds.",
+    "sections": [
+      {
+        "heading": "A single starting point",
+        "body": "Fine green lines run behind the opening question. I kept their contrast low so the darkest type and the solid green scan button carry most of the weight."
+      },
+      {
+        "heading": "A place for each task",
+        "body": "Inside the planner, I traded the big type for a timeline. Each measure has a row of its own, and the vertical date marker cuts through the whole list."
+      }
+    ]
+  },
+  "puntify": {
+    "intro": "I designed Puntify to show how room measurements feed into a Dutch rent calculation. The running points total sits beside the room details.",
+    "sections": [
+      {
+        "heading": "Two sides of the calculation",
+        "body": "The pale side holds the measurements. On the dark side, I lined up the points for each category along a single edge so you can follow a change back to its source."
+      },
+      {
+        "heading": "Taking the result with you",
+        "body": "I gave the final points total the largest type on the phone screen. The monthly figure sits below the scale, with a PDF download at the foot of the screen."
+      }
+    ]
+  },
+  "svdb": {
+    "intro": "For SVDB Performance, I wanted to introduce the person looking after an advertising budget. Stijn’s portrait sits beside the opening line.",
+    "sections": [
+      {
+        "heading": "A heavy headline over fine lines",
+        "body": "I set the headline in a heavy cut of Montserrat and let the last word change colour. Thin green waves pass behind the type and carry on behind the portrait."
+      },
+      {
+        "heading": "Reading a campaign",
+        "body": "A storefront photograph opens the case study. I placed the figures in a narrow column alongside it, leaving the space below the photograph for the problem and Stijn’s approach."
+      }
+    ]
+  },
+  "sushi": {
+    "intro": "Sakura is a sushi bar concept I built around a moving menu. The first pieces of sushi float in front of the name.",
+    "sections": [
+      {
+        "heading": "Timing each ingredient",
+        "body": "As you scroll, the dish turns and the ingredients drop into place. I changed the background with each serving, moving from the deep red opening to turquoise behind the chirashi bowl."
+      },
+      {
+        "heading": "A second look at the food",
+        "body": "For the smaller menu cards I used close photographs and heavy white lettering. A sliver of the next dish stays in view on a phone, inviting a sideways swipe."
+      }
+    ]
+  },
+  "laboetie": {
+    "intro": "In this salon website preview, I treated Laboetie’s work as a series of short editorial stories. Each one starts with a portrait.",
+    "sections": [
+      {
+        "heading": "A soft edge",
+        "body": "The opening photograph fades into a warm cream background. I picked up the movement of the hair in a few italic words, leaving the rest of the headline upright."
+      },
+      {
+        "heading": "Three views of a cut",
+        "body": "A back view, a face and a close crop of the ends sit side by side in the magazine. On the treatment page I let one set of curls fill the phone screen."
+      }
+    ]
+  },
+  "wooner": {
+    "intro": "I used a deep purple skyline to open this preview for Wooner Makelaars. A small patch of yellow marks the way into the listings.",
+    "sections": [
+      {
+        "heading": "A familiar shape",
+        "body": "The rounded yellow button on the opening photograph returns in miniature on the property cards. Here it carries the status of each home, tucked into the top left corner."
+      },
+      {
+        "heading": "Making room for the seller",
+        "body": "On the selling page, I paired a bright interior with a short question about moving. A soft fade from cream to lilac leaves the purple type legible down to the contact button."
+      }
+    ]
+  },
+  "yoga": {
+    "intro": "I designed De YogaZaak around two very different plans. One might take a Wednesday evening, the other nearly two weeks in India.",
+    "sections": [
+      {
+        "heading": "Two photographs in one frame",
+        "body": "I placed a smaller photograph of a yoga pose over a beach scene. The boats stretch across the screen while the figure stays close to the centre of the headline."
+      },
+      {
+        "heading": "A time for each class",
+        "body": "The class finder starts with three small numbered circles. Below them I paired each class name with a day and time, keeping the rows far enough apart to tap individually."
+      }
+    ]
+  },
+  "resort": {
+    "intro": "For this resort concept in Estepona, I wanted the first view to feel like looking up. The title occupies a wide stretch of blue sky above the roofs.",
+    "sections": [
+      {
+        "heading": "Walking the grounds",
+        "body": "As you scroll, the lettering clears the view of the pool. I placed small points directly on the photograph so you can explore the residences from where you’re standing."
+      },
+      {
+        "heading": "Reading a plan on a phone",
+        "body": "I kept the tall lettering for the apartment index and narrowed the filters to a short stack. Each plan has its own frame, with bedrooms and floor area together underneath."
+      }
+    ]
+  },
+  "burger": {
+    "intro": "BUNZ is my concept for a smash burger bar. I borrowed the big lettering and bright colours of a takeaway poster.",
+    "sections": [
+      {
+        "heading": "Pulling the stack apart",
+        "body": "I put the burger against a solid yellow field and tilted a red price ticket over the bun. Scrolling separates the layers so each ingredient gets a moment on its own."
+      },
+      {
+        "heading": "Ordering off the board",
+        "body": "The menu pairs a cutout of the selected burger with a short price list. I used dotted rules between dishes and saved the checkerboard strip for the turn into the restaurant photographs."
+      }
+    ]
+  },
+  "club-vonk": {
+    "intro": "Club Vonk is a concept for a travelling workshop programme. I imagined the site as a sheet of bright paper with drawings spilling in from the edges.",
+    "sections": [
+      {
+        "heading": "A colour for each activity",
+        "body": "I gave the opening page a green ground and the workshop directory a sunny yellow one. The illustrated figures crowd around the margins, leaving a clear patch for the title."
+      },
+      {
+        "heading": "What could a box become?",
+        "body": "The cardboard city workshop opens with a question about streets. On a phone, a little cardboard car appears just below the text, close enough to see the tape on its wheels."
+      }
+    ]
+  },
+  "wijngaard": {
+    "intro": "I set this hotel and spa concept in Newlands, Cape Town. The first guest you meet is a tortoise crossing the lawn.",
+    "sections": [
+      {
+        "heading": "At the tortoise’s eye level",
+        "body": "I liked the contrast between the shell in the foreground and the fountain further back. I kept the booking controls in a thin strip along the grass, below the flowers and windows."
+      },
+      {
+        "heading": "Looking out from bed",
+        "body": "The rooms section reverses the view. Now you’re inside looking towards the mountain, with the edge of a curtain framing the photograph and a pair of long buttons across the bottom."
+      }
+    ]
+  },
+  "appartement": {
+    "intro": "For this apartment concept in Graz, I started with the idea of peering through a doorway. An oval opens onto a room in warm afternoon light.",
+    "sections": [
+      {
+        "heading": "The colour of old wood",
+        "body": "I carried the dark tones of the bedside cabinet into the green background. Against that colour, the narrow cream letters feel almost as bright as the linen in the foreground."
+      },
+      {
+        "heading": "Comparing the rooms",
+        "body": "I let the bedroom and living room photographs finish at different heights. The little captions follow their lower edges, with floor area, capacity and parking details kept together under each room."
+      }
+    ]
+  },
+  "anker": {
+    "intro": "This preview for Anker Makelaardij opens on the river. I wanted the city to come into focus before the individual homes.",
+    "sections": [
+      {
+        "heading": "The city in white type",
+        "body": "I anchored the name of the city near the waterline, with a much smaller line above it. The upper half of the frame stays open to the towers and sky."
+      },
+      {
+        "heading": "A tour in five frames",
+        "body": "One large living room photograph sits beside four smaller views of the property and its street. I used the last frame as the way into the full gallery."
+      }
+    ]
+  },
+  "werkplaats": {
+    "intro": "I designed this platform preview for Werkplaats Sociaal Domein around its two regions. The Hague and Leiden share a library of projects, reports and articles.",
+    "sections": [
+      {
+        "heading": "A mark in the corner",
+        "body": "A red initial introduces The Hague and a blue one introduces Leiden. I kept the positions of the regional name, research theme and contact person identical on both cards."
+      },
+      {
+        "heading": "Finding a publication",
+        "body": "On the publications page, I placed a title search above two rows of choices. You can narrow the collection by region and format before reading the individual titles."
+      }
+    ]
+  },
+  "hotel": {
+    "intro": "I designed this Sorrento hotel concept as a series of glimpses of the coast. A doorway and a book by the water share the opening spread.",
+    "sections": [
+      {
+        "heading": "Blue at different distances",
+        "body": "The sea takes up a small rectangle on the first screen. In the suite photograph it comes back through an open balcony door, echoed in the headboard and bedside lamps."
+      },
+      {
+        "heading": "A quiet place to book",
+        "body": "I kept the crest in the middle of a slim header. Menu and booking sit at opposite ends and stay there as the photographs expand to the full width of the page."
+      }
+    ]
+  },
+  "portfolio": {
+    "intro": "This is an earlier concept for my own portfolio. I used portraits, saturated red type and changes of scene to separate the kinds of work I do.",
+    "sections": [
+      {
+        "heading": "A screen inside the screen",
+        "body": "For the AI section, I placed a cool blue portrait inside the curved glass of a television. The red title crosses the face and reaches almost to the edges of the set."
+      },
+      {
+        "heading": "Turning into profile",
+        "body": "On the apps screen, the portrait turns away from the viewer. I kept the lettering across the middle of the face and left the darker space below for the project name and year."
+      }
+    ]
+  },
+  "mondzorg": {
+    "intro": "I built this dental practice concept around the curve of a portrait. The opening words wrap around a smiling face on an olive green background.",
+    "sections": [
+      {
+        "heading": "Repeating the curve",
+        "body": "On the team page the oval becomes a tall arch. I placed the portrait alongside a large serif introduction so the first thing you see is the person behind the practice."
+      },
+      {
+        "heading": "A closer look at treatment",
+        "body": "The treatment pages come in closer, down to a tray of instruments. I rounded one corner of the photograph and paired it with a single italic phrase in the heading."
+      }
+    ]
+  },
+  "worktailored-platform": {
+    "intro": "I made this product website concept as a companion to the WorkTailored app. It opens with a crew carrying a truss across the evening sky.",
+    "sections": [
+      {
+        "heading": "Three views of the same job",
+        "body": "I split the tour into the planning board, the crew app and administration. The tabs sit above the photographs, so visitors can move between those perspectives without leaving the section."
+      },
+      {
+        "heading": "Putting a week into numbers",
+        "body": "The calculator asks about crew size, shifts and time spent on paperwork. I put the assumptions on the left and the estimated hours on a dark green panel beside them."
+      }
+    ]
+  },
+  "vonk-techniek": {
+    "intro": "Vonk Techniek is a website concept for a building services company. I opened the film close to a technician’s hands at a control panel.",
+    "sections": [
+      {
+        "heading": "A small flash of orange",
+        "body": "I kept the opening type white against the moving image. On the project index, orange picks out one italic word and returns on the menu button at smaller sizes."
+      },
+      {
+        "heading": "The shape of the work",
+        "body": "On the phone layout, I stacked the introduction in four tight lines. A short paragraph and a downward arrow lead into a close view of the building’s metal ductwork."
+      }
+    ]
+  },
+  "lagen-editorial": {
+    "intro": "LAGEN is a property development concept with the pace of a magazine. I wanted each project to open with its own view of the city.",
+    "sections": [
+      {
+        "heading": "Letters against brick",
+        "body": "The opening photograph looks across the water towards a row of buildings. I placed the headline over the dark reflection and set the second line in italics, just below the quay."
+      },
+      {
+        "heading": "Changing the viewpoint",
+        "body": "For the practice page I moved close enough to see the window frames. The expertise page pulls all the way up above the trees, with the same small label and serif heading tying the views together."
+      }
+    ]
+  },
+  "kick-layers": {
+    "intro": "Kick Layers is my website concept for a digital agency. An overhead film of a team at work leads into a portfolio that moves sideways.",
+    "sections": [
+      {
+        "heading": "From a table to a title",
+        "body": "The opening line sits in white over a table covered with laptops and notes. I cleared that activity away on the work index, leaving a wide pale field around two lines of type."
+      },
+      {
+        "heading": "Violet takes the whole page",
+        "body": "On the work page I used violet for a single italic word. On the mobile expertise page that same colour fills the entire opening panel, with the lettering switched to black."
+      }
+    ]
+  }
+}
