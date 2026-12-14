@@ -272,6 +272,16 @@ export function verbind({
 
   function stap() {
     if (weg) return;
+    // Een uitlopende native scroll kan de laatste pixel nogmaals schrijven
+    // terwijl Lenis de eigen sprong naar nul afschermt. Beide posities
+    // moeten dan nul zijn, ook als de browser geen nieuw event stuurt.
+    if (
+      performance.now() < negeerTot &&
+      lenis.actualScroll >= baan.pixel(slot) - 1
+    ) {
+      vlak.scrollTop = 0;
+      naarBegin();
+    }
     teken();
     if (rond && ++wissel >= 3) naarBegin();
     frame = requestAnimationFrame(stap);

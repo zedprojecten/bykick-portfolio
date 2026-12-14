@@ -76,11 +76,28 @@ try {
     await foto("capsule");
     await ga(baan.pixel(laatste + 0.54));
     await foto("terug");
-    await ga(await vlak.evaluate((el) => el.scrollHeight - el.clientHeight));
+    // Een langzame uitloop schrijft meerdere frames dezelfde eindpositie.
+    await vlak.evaluate(async (el) => {
+      const bodem = el.scrollHeight - el.clientHeight;
+      for (let frame = 0; frame < 20; frame++) {
+        el.scrollTop = bodem;
+        await new Promise(requestAnimationFrame);
+      }
+    });
     await pagina.waitForFunction((el) => el.scrollTop === 0, vlak, {
       timeout: 5400,
     });
     await foto("hello");
+    assert.equal(await vlak.evaluate((el) => el.scrollTop), 0);
+    assert.ok(
+      await pagina
+        .locator("[data-begin]")
+        .evaluate(
+          (el) =>
+            Math.abs(el.getBoundingClientRect().top) < 1 &&
+            !document.documentElement.hasAttribute("data-terug"),
+        ),
+    );
     assert.equal(await pagina.locator("#webgl").count(), 1);
     assert.equal(await pagina.evaluate(() => history.length), geschiedenis);
     await pagina.mouse.wheel(0, 330);
