@@ -7,7 +7,6 @@ import {
 } from "react";
 import { jsxs, jsx } from "react/jsx-runtime";
 import { useLenis, ReactLenis } from "lenis/react";
-import { addEffect } from "@react-three/fiber";
 import { usePathname } from "./route.jsx";
 
 export const {
@@ -358,12 +357,6 @@ export const { Scrollvlak } = (() => {
         ),
         [a],
       ),
-      useEffect(() => {
-        if (a)
-          return addEffect((b) => {
-            a.raf(b);
-          });
-      }, [a]),
       null
     );
   }
@@ -384,7 +377,8 @@ export const { Scrollvlak } = (() => {
           smoothWheel: !0,
           syncTouch: !0,
           anchors: !0,
-          autoRaf: !1,
+          // Lenis blijft lopen wanneer de 3D-laag van het portfolio pauzeert.
+          autoRaf: true,
         },
         className:
           "w-full h-full overflow-y-auto overscroll-contain no-scrollbar",

@@ -1,0 +1,22 @@
+Webdesign by Kick | Studio
+3D-modellen
+
+Tesla Roadster 2020
+Origineel van metarex.4d
+https://sketchfab.com/3d-models/tesla-roadster-2020-1fbf29e297bd4a17ac39a00a378441d8
+Via vecarz
+https://sketchfab.com/3d-models/tesla-roadster-2020-wwwvecarzcom-fac3d813620f4c4a95da1933c2592069
+Licentie CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Webdesign by Kick heeft de lak, bekleding en verlichting aangepast, het dak
+en de zijramen geopend, de wielstand gecorrigeerd en de schaal, oriëntatie
+en geometrie voor deze scène geoptimaliseerd.
+
+Triumph Tiger Sport 800 met Akrapovič sportuitlaat
+Eigen 3D-reconstructie voor Webdesign by Kick naar aangeleverde referenties.
+https://www.triumphmotorcycles.com/motorcycles/adventure/tiger-sport/tiger-sport-800-2025
+Lettercontouren op de motor uit Helvetiker Bold via Three.js.
+De licentietekst is opgenomen in het 3D-bestand.
+
+Dit is een onafhankelijk ontwerpconcept. De merken en ontwerpen behoren
+toe aan de respectieve rechthebbenden.

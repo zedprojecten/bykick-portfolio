@@ -17,7 +17,8 @@ import {
 } from "react";
 import { Link } from "./route.jsx";
 import { useLenis } from "lenis/react";
-import { Contact } from "./contact.js";
+import { Studio } from "./studio/Studio.jsx";
+import sterrenShader from "./sterren.frag?raw";
 import { useThree, useFrame, Canvas, useLoader } from "@react-three/fiber";
 import {
   WebGLRenderTarget,
@@ -68,7 +69,6 @@ import {
   scroll,
   useFormaat,
   usePositie,
-  leesScroll,
   volgScroll,
   volgFormaat,
 } from "./scroll.js";
@@ -864,7 +864,9 @@ export const { Start } = (() => {
       return f + e > 0 && f < c;
     },
     secties = {
-      getScrollTopPx: scroll.getScrollTopPx,
+      // Houd de echte banner in zijn beginstand onder de laatste capsule.
+      getScrollTopPx: () => document.documentElement.hasAttribute("data-terug")
+        ? 0 : scroll.getScrollTopPx(),
       getScrollLeftPx: scroll.getScrollLeftPx,
       getViewportHeightPx: scroll.getViewportHeightPx,
       findSection: kg,
@@ -884,7 +886,7 @@ export const { Start } = (() => {
       anySectionInViewport: (a, b) => {
         if (!a || !b || 0 === b.length) return !0;
         let c = scroll.getViewportHeightPx(),
-          d = scroll.getScrollTopPx();
+          d = secties.getScrollTopPx();
         for (let e of b) {
           let b = kg(a, e);
           if (b && kh(b, d, c)) return !0;
@@ -1233,7 +1235,7 @@ void main() {
       particlesPerBurst: b,
       showAtVh: c,
       sectionPosition: d,
-      sectionName: e = "footer",
+      sectionName: e = "banner",
     }) => {
       let f = useRef(null),
         g = useRef(null),
@@ -2032,7 +2034,7 @@ void main() {
       tintEnabled: l = !1,
       scrollSyncFactor: m = 1,
       sectionPosition: n,
-      sectionName: o = "footer",
+      sectionName: o = "banner",
       tingColor: p,
     }) => {
       let q,
@@ -2529,6 +2531,7 @@ void main() {
           uStripeColorB: {
             value: new Color(lK),
           },
+          uNadering: { value: 0 },
           uStripeReveal: {
             value: 0,
           },
@@ -2575,15 +2578,12 @@ void main() {
     }, [e, f, g]),
     useEffect(() => () => schaal.reset(), []),
     useFrame((a, e) => {
-      var f, g, h, i;
+      var f, h, i;
       let o,
         p,
         q,
         r,
         s,
-        C,
-        E,
-        Q,
         R,
         S,
         U = t.current,
@@ -2666,20 +2666,7 @@ void main() {
       let ak = Math.max(2 * d, 480),
         al = ad + 0.5 * ac,
         am = a.viewport.getCurrentViewport(z, H.set(X, Y, Z)),
-        an =
-          ((g = aj),
-          (C = Math.max(1, ac)),
-          (Q = Math.min(ae, (E = al + d - g.height) + C)),
-          {
-            shrinkT:
-              g.top <= E
-                ? 1
-                : g.top >= Q
-                  ? 0
-                  : 1 - MathUtils.smoothstep(g.top, E, Q),
-            beforeShrink: g.top > Q,
-            shrinking: g.top <= Q && g.top > E,
-          }),
+        vlucht = -aj.top / ac,
         ao = Math.min(
           0.35 * ac,
           ((P.radius * j * ac) / Math.max(am.height, 1e-4)) * 0.45,
@@ -2691,7 +2678,7 @@ void main() {
       (W.iResolution.value.set(af * $, ar * $, 1),
         (W.iTime.value =
           ((R = Math.max(1, ae - -(h = aj).height)),
-          2 * MathUtils.clamp((ae - h.top) / R, 0, 1))));
+          2 * MathUtils.clamp((ae - h.top) / R, 0, 1) - Math.max(0, vlucht - 6.2) ** 2 / 16.2)));
       let as = MathUtils.smoothstep(
           ((i = aj),
           (S = Math.max(1, ac)),
@@ -2699,25 +2686,12 @@ void main() {
           0,
           1,
         ),
-        at = aj.top + d,
-        au = aj.bottom - d,
-        av =
-          ((an.beforeShrink
-            ? Math.max(al, at)
-            : an.shrinking
-              ? al
-              : Math.min(al, au)) -
-            ad) /
-          ac;
+        av = (Math.max(al, aj.top + d) - ad) / ac;
+      W.uNadering.value = MathUtils.smoothstep(vlucht, 6.2, 7.91);
       U.position.set(X, (0.5 - av) * am.height + Y, Z);
       let aw = (Math.hypot(am.width, am.height) * m) / P.radius,
         ax = l ?? aw,
-        ay = MathUtils.lerp(j, ax, as),
-        az = an.beforeShrink
-          ? ay
-          : an.shrinking
-            ? MathUtils.lerp(ay, j, an.shrinkT)
-            : j;
+        az = MathUtils.lerp(j, ax, as);
       (k <= 0
         ? ((o = az), (I.current = az))
         : J.current
@@ -2727,10 +2701,7 @@ void main() {
       let aA = Math.max(ax - j, 1e-6),
         aB = MathUtils.clamp((o - j) / aA, 0, 1);
       ((W.uStripeReveal.value = aB), schaal.setDampedScaleT(aB));
-      let aC = 0;
-      an.shrinking
-        ? (aC = T + MathUtils.clamp((an.shrinkT - 0.6) / 0.4, 0, 1) * T)
-        : an.beforeShrink && (aC = MathUtils.clamp(aB / 0.4, 0, 1) * T);
+      const aC = MathUtils.clamp(aB / 0.4, 0, 1) * T;
       let aD = u.current;
       aD && ((aD.rotation.x = 0), (aD.rotation.y = aC), (aD.rotation.z = 0));
       let { x: aE, y: aF } = G.update({
@@ -2762,7 +2733,7 @@ void main() {
                     vertexShader:
                       "varying vec3 vWorldNormal;\nvarying vec3 vEyeVector;\n\nvoid main() {\n  vec4 worldPos = modelMatrix * vec4(position, 1.0);\n  vec4 mvPosition = viewMatrix * worldPos;\n\n  gl_Position = projectionMatrix * mvPosition;\n\n  vWorldNormal = normalize(modelMatrix * vec4(normal, 0.0)).xyz;\n  vEyeVector = normalize(worldPos.xyz - cameraPosition);\n}\n",
                     fragmentShader:
-                      "uniform vec3 iResolution;\nuniform float iTime;\nuniform float uScrollDuration;\n\nuniform vec3 uAccentColor;\nuniform vec3 uStripeColorA;\nuniform vec3 uStripeColorB;\nuniform float uStripeReveal;\n\nuniform float uOpacity;\nuniform vec3 uLight;\nuniform float uShininess;\nuniform float uDiffuseness;\nuniform float uSpecularStrength;\nuniform float uFresnelPower;\nuniform float uFresnelStrength;\nuniform vec3 uFresnelSideDir;\n\nvarying vec3 vWorldNormal;\nvarying vec3 vEyeVector;\n\nfloat hash21(vec2 p) {\n  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);\n}\n\nvec3 rgb2hsv(vec3 c) {\n  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);\n  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));\n  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));\n  float d = q.x - min(q.w, q.y);\n  float e = 1.0e-10;\n  return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);\n}\n\nvec3 hsv2rgb(vec3 c) {\n  vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);\n  vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);\n  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);\n}\n\nvec3 sampleHyperspace(vec2 fragCoord) {\n  vec2 R = iResolution.xy;\n  float baseScale = max(1.0, min(R.x, R.y));\n  vec2 u = (fragCoord * 2.0 - R) / baseScale;\n\n  float dur = max(uScrollDuration, 1e-4);\n  float time = clamp(iTime, 0.0, dur);\n  float t = clamp(time / dur, 0.0, 1.0);\n\n  const float cellDensity = 100.0;\n  vec2 polar = vec2(atan(u.y, u.x) / 3.0, length(u));\n  float angleCoord = (6.0 - polar.x) * cellDensity;\n  float angleId = floor(angleCoord) + 0.5;\n  float angleCell = abs(fract(angleCoord) - 0.5);\n  float radialCoord = (6.0 - polar.y) * cellDensity;\n  vec2 q = vec2(angleId, radialCoord);\n\n  float travel = smoothstep(0.0, 1.0, t);\n  float keepProbability = mix(0.18, 1.0, travel);\n  float scrollSpeed = mix(0.7, 3.6, travel);\n  float trailLength = mix(2.7, 0.975, travel);\n  float raySeq = fract((angleId + 0.5) * 0.61803398875);\n  float keepEdge = 0.025;\n  float keepMask = 1.0 - smoothstep(keepProbability - keepEdge, keepProbability + keepEdge, raySeq);\n\n  float phaseBase = (q.y * 0.02 + q.x * 0.4) * fract(q.x * 0.61);\n  vec4 spark = max(\n    1.0 - fract(vec4(7.0, 6.0, 4.0, 0.0) * 0.02 + phaseBase + time * scrollSpeed) * trailLength,\n    0.0\n  );\n\n  float channelMix = max(max(spark.r, spark.g), spark.b);\n  float edge = max(fwidth(channelMix) * 1.5, 2.0 / max(iResolution.y, 1.0));\n  float star = smoothstep(0.12 - edge, 0.12 + edge, channelMix);\n\n  const float starThinness = 0.13;\n  float thinEdge = max(fwidth(angleCell) * 1.5, 0.002);\n  float thinMask = 1.0 - smoothstep(starThinness - thinEdge, starThinness + thinEdge, angleCell);\n  star *= thinMask * keepMask;\n\n  float radialBoost = pow(smoothstep(0.1, 1.0, polar.y), 1.25);\n  float intensity = mix(0.0, 6.5, t * 1.2);\n\n  float stripeBlend = hash21(vec2(angleId, 19.713));\n  vec3 stripeRgb = mix(uStripeColorA, uStripeColorB, stripeBlend);\n\n  vec3 hsvA = rgb2hsv(max(uStripeColorA, vec3(1e-5)));\n  vec3 hsvB = rgb2hsv(max(uStripeColorB, vec3(1e-5)));\n  float dh = abs(hsvA.x - hsvB.x);\n  dh = min(dh, 1.0 - dh);\n  float hueBand = clamp(dh * 1.25 + 0.04, 0.07, 0.24);\n\n  vec3 hsv = rgb2hsv(max(stripeRgb, vec3(1e-5)));\n  float idHash = hash21(vec2(angleId, 6.18));\n  float idHash2 = hash21(vec2(angleId, 91.7));\n\n  float scrollPhase = time * scrollSpeed;\n  float hueAnim =\n    sin(scrollPhase * 0.52 + angleId * 0.29 + idHash * 6.2831853) * (hueBand * 0.85);\n  float hueStripe = (idHash - 0.5) * hueBand * 2.0;\n\n  hsv.x = fract(hsv.x + hueStripe + hueAnim);\n  hsv.y = clamp(hsv.y * mix(0.96, 1.06, idHash2), 0.0, 1.0);\n  hsv.z = clamp(hsv.z * mix(0.97, 1.05, idHash), 0.0, 1.0);\n\n  vec3 sparkColor = hsv2rgb(hsv);\n  float pulse = mix(0.78, 1.0, smoothstep(0.14, 0.5, channelMix));\n  sparkColor *= pulse;\n\n  return intensity * radialBoost * sparkColor * star;\n}\n\nfloat fresnel(vec3 eyeDir, vec3 normal, float power) {\n  float fresnelFactor = abs(dot(eyeDir, normal));\n  float inversefresnelFactor = 1.0 - fresnelFactor;\n  return pow(inversefresnelFactor, power);\n}\n\nfloat specular(vec3 light, vec3 normal, vec3 eyeDir, float shininess, float diffuseness) {\n  vec3 lightVector = normalize(-light);\n  vec3 halfVector = normalize(eyeDir + lightVector);\n\n  float NdotL = dot(normal, lightVector);\n  float NdotH = abs(dot(normal, halfVector));\n  float kDiffuse = max(0.0, NdotL);\n\n  float kSpecular = pow(NdotH, shininess);\n  return kSpecular + kDiffuse * diffuseness;\n}\n\nvoid main() {\n  vec2 fragCoord = gl_FragCoord.xy;\n  vec3 stripes = sampleHyperspace(fragCoord);\n\n  float reveal = clamp(uStripeReveal, 0.0, 1.0);\n\n  float stripeLuma = dot(stripes, vec3(0.299, 0.587, 0.114));\n  // 蓝→黑：全屏前压到纯黑底；满 reveal 不再填 accent，间隙为 #000\n  float darken = smoothstep(0.0, 0.88, reveal);\n  vec3 darkBase = mix(uAccentColor, vec3(0.0), darken);\n  float gapMask = (1.0 - smoothstep(0.035, 0.12, stripeLuma)) * reveal;\n  float crackGuard = 1.0 - smoothstep(0.68, 0.94, reveal);\n  vec3 rgb = darkBase + stripes * reveal + uAccentColor * gapMask * 0.07 * crackGuard;\n\n  vec3 normal = normalize(vWorldNormal);\n  // DoubleSide：背面剔除关掉后须翻转法线，否则高光/Fresnel 在背对相机时会错且易像「穿模」\n  if (!gl_FrontFacing) {\n    normal = -normal;\n  }\n  vec3 eyeDir = normalize(vEyeVector);\n\n  float glossMask = mix(1.0, smoothstep(0.1, 0.48, stripeLuma), reveal);\n\n  float specularLight = specular(uLight, normal, eyeDir, uShininess, uDiffuseness);\n  rgb += specularLight * uSpecularStrength * glossMask;\n\n  float f = fresnel(eyeDir, normal, uFresnelPower);\n  float sideDot = dot(normal, normalize(uFresnelSideDir));\n  float sideMask = smoothstep(-0.5, 0.5, sideDot);\n  rgb += f * sideMask * vec3(uFresnelStrength) * glossMask;\n\n  float alpha = clamp(uOpacity, 0.0, 1.0);\n  if (alpha <= 0.0001) discard;\n\n  gl_FragColor = vec4(rgb, alpha);\n  #include <tonemapping_fragment>\n  #include <colorspace_fragment>\n}\n",
+                      sterrenShader,
                     uniforms: U,
                     transparent: !0,
                     depthWrite: !1,
@@ -4001,7 +3972,7 @@ void main() {
       drivenByOverlay: !0,
       ...jX.refractiveEffect,
     },
-    l5 = ["banner", "footer"],
+    l5 = ["banner"],
     l6 = {
       min: 24,
       max: 32,
@@ -4081,7 +4052,7 @@ void main() {
         null
       );
     },
-    vereisteModellen = ["hello", "h_star", "cnt"];
+    vereisteModellen = ["hello", "h_star"];
   function MeetBeeldlagen({ layers: a, targetRectMapRef: b }) {
     let c = useRef(0),
       d = useRef({
@@ -4133,7 +4104,7 @@ void main() {
       null
     );
   }
-  let Wereld = ({ sectionPosition: a, domImages: b }) => {
+  let Wereld = ({ sectionPosition: a, domImages: b, rust }) => {
       let [c, d] = useState({}),
         e = useRef({}),
         [f, g] = useState({
@@ -4297,6 +4268,7 @@ void main() {
       });
       return jsx(Fragment, {
         children: jsxs(Canvas, {
+          frameloop: rust ? "never" : "always",
           dpr: [1, 2],
           children: [
             jsx(l2, {}),
@@ -4355,17 +4327,6 @@ void main() {
                   onReady: () => j("h_star"),
                 }),
                 jsx(Achtergrond, {}),
-                jsx(Glasmodel, {
-                  model: "/model/cnt.gltf",
-                  beforeRotation: [-180, 0, 0],
-                  rotation: [0, 0, 0],
-                  scale: 19,
-                  sectionPosition: a,
-                  sectionName: "footer",
-                  tintEnabled: !0,
-                  tingColor: ["#FFFFFF", "#009dff", "#8e9dc4", "#64c3ff"],
-                  onReady: () => j("cnt"),
-                }),
                 jsx(Stickerlaag, {
                   sectionPosition: a,
                   sectionName: "banner",
@@ -5048,6 +5009,7 @@ void main() {
     );
   }
   const Start = function () {
+    const [rust, pauze] = useState(false);
     let [a, b] = useState([]),
       c = useRef(null),
       d = useRef(null),
@@ -5194,7 +5156,7 @@ void main() {
               ref: e,
             },
             {
-              name: "footer",
+              name: "studio",
               ref: f,
             },
           ],
@@ -5247,11 +5209,11 @@ void main() {
           let a,
             b = (a) => l.current.find((b) => b.name === a),
             c = b("banner"),
-            d = b("footer"),
+            d = b("studio"),
             e = Math.max(1, secties.getViewportHeightPx());
           ((a = jZ(
             (function (a) {
-              let { scrollTopPx: b, banner: c, footer: d } = a,
+              let { scrollTopPx: b, banner: c, studio: d } = a,
                 e = Math.max(1, a.viewportHeightPx),
                 f = Math.max(1, 0.25 * e),
                 g = c ? c.y - b + c.height : e;
@@ -5260,10 +5222,10 @@ void main() {
                 j0((d ? d.y - b : 0) / e, 0, 1)
               );
             })({
-              scrollTopPx: leesScroll().scrollTop,
+              scrollTopPx: secties.getScrollTopPx(),
               viewportHeightPx: e,
               banner: c ?? null,
-              footer: d ?? null,
+              studio: d ?? null,
             }),
           )),
             (function (a, b, c = 0.001) {
@@ -5279,73 +5241,76 @@ void main() {
       }, [g]),
       jsxs(Fragment, {
         children: [
-          jsxs("div", {
+          jsx("div", {
             ref: c,
-            className:
-              "grid grid-cols-12 grid-rows-[auto_1fr] px-4 lg:px-14 py-18 lg:py-24 w-full h-dvh lg:h-screen",
-            children: [
-              jsxs(
-                "div",
-                {
+            "data-begin": "",
+            children: jsxs("div", {
+              className:
+                "grid grid-cols-12 grid-rows-[auto_1fr] px-4 lg:px-14 py-18 lg:py-24 w-full h-dvh lg:h-screen",
+              children: [
+                jsxs(
+                  "div",
+                  {
+                    className:
+                      "flex flex-col order-2 lg:order-1 lg:grid lg:grid-cols-12 col-span-12 font-mono text-base",
+                    children: [
+                      jsxs("span", {
+                        className:
+                          "hidden lg:block lg:col-span-3 xl:col-span-2 lg:col-start-1 xl:col-start-1 p-2 font-sans font-medium text-[4svw] sm:text-2xl lg:text-3xl leading-tight",
+                        children: [
+                          jsx(Tekst, {
+                            text: "Design &",
+                            startDelayMs: 300,
+                            letterDelayMs: 10,
+                          }),
+                          jsx("br", {}),
+                          jsx(Tekst, {
+                            text: "Engineering",
+                            startDelayMs: 300,
+                            letterDelayMs: 10,
+                          }),
+                        ],
+                      }),
+                      jsx(Tekst, {
+                        className:
+                          "hidden lg:block lg:col-span-3 xl:col-span-2 lg:col-start-4 xl:col-start-5 p-2 text-balance",
+                        text: "Thinking in systems. Designing in detail.",
+                        startDelayMs: 300,
+                        letterDelayMs: 10,
+                      }),
+                      jsx(Introductie, {
+                        className:
+                          "col-span-12 lg:col-span-6 xl:col-span-4 lg:col-start-7 xl:col-start-9 mt-auto lg:mt-0 p-2",
+                        startDelayMs: 300,
+                        letterDelayMs: 10,
+                      }),
+                    ],
+                  },
+                  "home-hero-meta",
+                ),
+                jsxs("div", {
                   className:
-                    "flex flex-col order-2 lg:order-1 lg:grid lg:grid-cols-12 col-span-12 font-mono text-base",
+                    "flex flex-col self-end order-1 lg:order-2 col-span-12 px-2 font-bold text-[7.2svw] lg:text-[6svw] 2xl:text-[5svw] xl:text-[5.6svw] uppercase leading-none",
+                  style: {
+                    fontVariationSettings: '"wdth" 120',
+                  },
                   children: [
-                    jsxs("span", {
-                      className:
-                        "hidden lg:block lg:col-span-3 xl:col-span-2 lg:col-start-1 xl:col-start-1 p-2 font-sans font-medium text-[4svw] sm:text-2xl lg:text-3xl leading-tight",
-                      children: [
-                        jsx(Tekst, {
-                          text: "Design &",
-                          startDelayMs: 300,
-                          letterDelayMs: 10,
-                        }),
-                        jsx("br", {}),
-                        jsx(Tekst, {
-                          text: "Engineering",
-                          startDelayMs: 300,
-                          letterDelayMs: 10,
-                        }),
-                      ],
+                    jsx(Tekst, {
+                      text: "I bring",
+                      startDelayMs: 300,
                     }),
                     jsx(Tekst, {
-                      className:
-                        "hidden lg:block lg:col-span-3 xl:col-span-2 lg:col-start-4 xl:col-start-5 p-2 text-balance",
-                      text: "Thinking in systems. Designing in detail.",
-                      startDelayMs: 300,
-                      letterDelayMs: 10,
+                      text: "craft & taste",
+                      startDelayMs: 500,
                     }),
-                    jsx(Introductie, {
-                      className:
-                        "col-span-12 lg:col-span-6 xl:col-span-4 lg:col-start-7 xl:col-start-9 mt-auto lg:mt-0 p-2",
-                      startDelayMs: 300,
-                      letterDelayMs: 10,
+                    jsx(Tekst, {
+                      text: "to digital work",
+                      startDelayMs: 700,
                     }),
                   ],
-                },
-                "home-hero-meta",
-              ),
-              jsxs("div", {
-                className:
-                  "flex flex-col self-end order-1 lg:order-2 col-span-12 px-2 font-bold text-[7.2svw] lg:text-[6svw] 2xl:text-[5svw] xl:text-[5.6svw] uppercase leading-none",
-                style: {
-                  fontVariationSettings: '"wdth" 120',
-                },
-                children: [
-                  jsx(Tekst, {
-                    text: "I bring",
-                    startDelayMs: 300,
-                  }),
-                  jsx(Tekst, {
-                    text: "craft & taste",
-                    startDelayMs: 500,
-                  }),
-                  jsx(Tekst, {
-                    text: "to digital work",
-                    startDelayMs: 700,
-                  }),
-                ],
-              }),
-            ],
+                }),
+              ],
+            }),
           }),
           jsxs("div", {
             className:
@@ -5433,14 +5398,13 @@ void main() {
             sectionRef: e,
             hyperSection: k,
           }),
-          jsx(Contact, {
-            ref: f,
-          }),
+          jsx(Studio, { begin: c, sterren: e, einde: f, pauze }),
           jsx("div", {
             className: "top-0 left-0 -z-1 fixed w-full h-dvh lg:h-screen",
             children: jsx(Wereld, {
               sectionPosition: g,
               domImages: m,
+              rust,
             }),
           }),
         ],

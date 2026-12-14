@@ -1,0 +1,29 @@
+Studio / een fictieve ontwerpstudio van Webdesign by Kick
+De Waarderpolder in Haarlem dient als decor. De studio heeft hier geen bezoekadres.
+
+Aarde en nachtlicht
+NASA via Three.js, https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets
+Wolken via https://github.com/turban/webgl-earth
+
+Europa
+NASA Earth Observing System Data and Information System (EOSDIS), GIBS
+Blue Marble Next Generation, https://nasa-gibs.github.io/gibs-api-docs/
+
+Luchtfoto's Nederland
+© Samenwerkingsverband Beeldmateriaal, via PDOK
+https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0?service=WMS&request=GetCapabilities
+https://creativecommons.org/licenses/by/4.0/
+Uitsneden rond de Waarderpolder in Haarlem (Actueel_ortho25, EPSG:28992), omgezet naar WebP, met aangepaste kleur en vervagende kaartranden. Waar boven de Noordzee geen luchtfoto beschikbaar is, loopt de kaart over in de Europese satellietlaag van NASA.
+
+Bij de studio
+De studio, de meubels en de vitrines zijn in 3D gebouwd. Het stilstaande portret van Kick is met ImageGen gemaakt op basis van eigen beeldmateriaal. Het portret en de schetsen zijn apart in het atelier achter de glazen pui geplaatst.
+De schermen tonen eigen ontwerpen van Webdesign by Kick. De negen deeltjesvormen zijn gebaseerd op LinkedIn, de Memoji van Kick en de beeldmerken van WorkTailored, Club Vonk, HaarlemWonen.com, SVDB Performance, Laboetie, Loft Hostel en Near Me Hostel.
+
+Contour LinkedIn voor het driedimensionale deeltjesvolume
+https://commons.wikimedia.org/wiki/File:LinkedIn_icon.svg
+
+Voertuigen, materialen en bronvermeldingen
+/warehouse/autos/credits.txt
+/warehouse/loods/bronnen.txt
+
+Scrollregie, WebGL-engine, galerij en geluid uit Concept Ice, gebruikt met toestemming.

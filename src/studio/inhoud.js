@@ -1,0 +1,158 @@
+const basis = "/warehouse/";
+const apps = basis + "portfolio/apps";
+const websites = basis + "portfolio/websites";
+const werk = basis + "portfolio/studio";
+export default {
+  gridSize: 125,
+  gridSizeLow: 50,
+  gridSizeMobile: 25,
+  topMargin: 90,
+  topMarginLow: 45,
+  topMarginMobile: 25,
+  breakpointW: 1600,
+  breakpointH: 800,
+  breakPointMobile: 640,
+  colorLogo: "#ffffff",
+  colorText: "#ffffff",
+  colorProjectTitle: "#67707E",
+  colorProjectText: "#A1AAB7",
+  copyright: "by Kick",
+  scroll: "Scroll down to discover.",
+  follow: "/// Explore",
+  click: "Click to explore",
+  clickDisabled: "???????????????",
+  close: "Close",
+  volume: 0,
+  muted: true,
+  colorTitle: "#b5c3d5",
+  manifesto: {
+    title: "////// Studio",
+    text: "Three artefacts enter the atmosphere above the Netherlands. Follow them down to a design studio in Haarlem.",
+  },
+  rights: "Studio\nWebdesign by Kick.",
+  cubes: [
+    {
+      title: "ARTEFACT_01 Apps",
+      hash: "apps",
+      date: "10/12/2026",
+      temp: 29,
+      obj: "lens",
+      innerobject: "apps",
+      interior: {
+        enabled: true,
+        title: "////// In hand",
+        content: `Two phones drift inside the first crystal. On the left, a call is in progress. A planner is talking to Nova, the voice assistant in WorkTailored. By the time the call ends, a new shift is on the board.
+
+On the right, a surveyor is walking through a flat with Puntify. Each room adds a few more measurements. The points total changes before the surveyor reaches the door.`,
+        socialTitle: "/// Apps",
+        social: [{ name: "01", link: "https://webdesign.bykick.nl/diensten/app" }],
+        linkTitle: "/// Next",
+        links: [{ name: "Websites", link: websites }],
+        obj: "apps",
+        objScale: 1.06,
+      },
+    },
+    {
+      title: "ARTEFACT_02 Websites",
+      hash: "websites",
+      date: "11/12/2026",
+      temp: 32,
+      obj: "prisma",
+      innerobject: "websites",
+      interior: {
+        enabled: true,
+        title: "////// Estepona",
+        content: `The second crystal holds an open laptop. A strip of white buildings cuts into the blue sky over Estepona. The first scroll takes you down to the pool.
+
+We built this website around a single photograph of the resort. Each point in the picture opens a different apartment. Pick a terrace in the afternoon sun, then look back across the water from the other side.`,
+        socialTitle: "/// Visit",
+        social: [{ name: "01", link: "https://webdesign.bykick.nl/concept-resort/" }],
+        linkTitle: "/// Next",
+        links: [{ name: "Design studio", link: werk }],
+        obj: "websites",
+        objScale: 1.1,
+      },
+    },
+    {
+      title: "ARTEFACT_03 Design studio",
+      hash: "studio",
+      date: "12/12/2026",
+      temp: 34,
+      obj: "cel",
+      innerobject: "studio",
+      interior: {
+        enabled: true,
+        title: "////// Haarlem",
+        content: `The last crystal carries a miniature of Kick’s desk. A row of screens curves around one chair. Follow the desk down to the studio in Haarlem and you’ll find the two apps and the resort website taking shape here.
+
+Through the glass you can see Kick sketching on a whiteboard in the next room. Nine marks take shape in four columns of white light. Move left or right to explore them. Run a finger through the dots and watch the pieces find their way back.`,
+        socialTitle: "/// Studio",
+        social: [{ name: "01", link: "https://webdesign.bykick.nl/over" }],
+        linkTitle: "/// Next",
+        links: [{ name: "Apps", link: apps }],
+        obj: "studio",
+        objScale: 1.06,
+      },
+    },
+  ],
+  links: [
+    {
+      title: "LinkedIn",
+      url: "https://nl.linkedin.com/in/kick-zurlohe-047464198",
+      vdb: "linkedin",
+      scale: 0.91,
+    },
+    {
+      title: "By Kick",
+      url: "https://webdesign.bykick.nl/werk",
+      vdb: "bykick",
+      scale: 1.02,
+      draai: 0.2,
+    },
+    {
+      title: "WorkTailored",
+      url: "https://webdesign.bykick.nl/worktailored/",
+      vdb: "worktailored",
+      scale: 0.94,
+    },
+    {
+      title: "Club Vonk",
+      url: "https://webdesign.bykick.nl/club-vonk/",
+      vdb: "vonk",
+      scale: 0.95,
+    },
+    {
+      title: "HaarlemWonen.com",
+      url: "https://haarlemwonen.com/",
+      vdb: "haarlemwonen",
+      scale: 1.07,
+    },
+    {
+      title: "SVDB Performance",
+      url: "https://svdbperformance.nl/",
+      vdb: "svdb",
+      scale: 1.07,
+    },
+    {
+      title: "Laboetie",
+      url: "https://laboetie-hair-beauty.nl/",
+      vdb: "laboetie",
+      scale: 1.02,
+      draai: 0.15,
+    },
+    {
+      title: "Loft Hostel",
+      url: "https://webdesign.bykick.nl/loft-hostel/",
+      vdb: "loft",
+      scale: 1.14,
+      draai: 0.15,
+    },
+    {
+      title: "Near Me Hostel",
+      url: "https://webdesign.bykick.nl/near-me-hostel/",
+      vdb: "nearme",
+      scale: 1.18,
+      draai: 0.15,
+    },
+  ],
+};

@@ -1,10 +1,12 @@
 import { defineConfig } from "vite";
+import { studioIngang } from "./studio-bron/inbouw.mjs";
 import react from "@vitejs/plugin-react";
 import projecten from "./src/projecten.json";
 
 export default defineConfig({
   plugins: [
     react(),
+    studioIngang(),
     {
       name: "projectpaginas",
       // Geef iedere projectlink zijn eigen ingang, ook bij delen of herladen.

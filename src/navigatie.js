@@ -4,7 +4,7 @@ import {
   useRouteTransitionController,
   useFullscreenTransitionController,
 } from "./overgang.js";
-import { scroll, useFormaat, volgPositie, useBijEinde } from "./scroll.js";
+import { scroll, useFormaat, volgPositie } from "./scroll.js";
 import { witteStippel, stippel, witteRand, rand } from "./vorm.js";
 import {
   useState,
@@ -31,7 +31,7 @@ import {
   leesSchaal,
 } from "./aanwijzer.js";
 import { werkId } from "./werk.jsx";
-import { contactId } from "./contact.js";
+import { contactAdres, useContactAnker } from "./contact.js";
 
 export const { PaginaLink } = (() => {
   const PaginaLink = function ({
@@ -116,8 +116,13 @@ export const { Wereldbol, useLaden, Raster } = (() => {
           a
         );
       })();
-    return jsx("div", {
+    return jsx("a", {
       ref: g,
+      href: "https://webdesign.bykick.nl/",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      "aria-label": "Made by Webdesign by Kick",
+      title: "Made by Webdesign by Kick",
       className: a,
       style: i
         ? void 0
@@ -597,7 +602,7 @@ export const { PENDING_SCROLL_ANCHOR_SESSION_KEY, Navigatie } = (() => {
         K(0);
       }, []),
       { theme: O } = useThemeMode(),
-      { soundEnabled: P } = useShellMedia(),
+      { soundEnabled: P, fontsReady } = useShellMedia(),
       Q = useRef({
         theme: O,
         soundEnabled: P,
@@ -652,7 +657,12 @@ export const { PENDING_SCROLL_ANCHOR_SESSION_KEY, Navigatie } = (() => {
       $ = E && I.current,
       _ = $ ? witteStippel : stippel,
       aa = `${stippel} p-2 text-l1 uppercase cursor-pointer pointer-events-auto ${overgangKleur}`,
-      ab = useBijEinde(0.5);
+      contact = useContactAnker({
+        actief: a === "/" && !H && fontsReady,
+        smal: U,
+        menuOpen: E,
+        zetMenuOpen: F,
+      });
     scroll.useScrollEdgeShortcuts();
     let ac = (b) => {
       (F(!1), "/" === a)
@@ -681,13 +691,13 @@ export const { PENDING_SCROLL_ANCHOR_SESSION_KEY, Navigatie } = (() => {
       let b = window.setInterval(a, 6e4);
       return () => window.clearInterval(b);
     }, []);
-    let aj = new Date().getFullYear();
     return jsxs(Fragment, {
       children: [
         jsxs("header", {
           className: `z-50 fixed inset-0 flex flex-col justify-between font-mono-2 pointer-events-none ${overgangKleur} ${W ? "text-white" : "text-l1"}`,
           children: [
             jsxs("div", {
+              "data-navigatie-boven": "",
               className:
                 "flex justify-between items-center px-4 lg:px-14 py-4 lg:py-7 text-base",
               children: [
@@ -727,10 +737,11 @@ export const { PENDING_SCROLL_ANCHOR_SESSION_KEY, Navigatie } = (() => {
                         scrambleColors: !1,
                       }),
                     }),
-                    jsx("button", {
-                      type: "button",
+                    jsx("a", {
+                      ref: U ? null : contact,
+                      href: contactAdres,
+                      "aria-label": "Contact",
                       className: `${X} p-2 uppercase cursor-pointer`,
-                      onClick: () => ac(`#${contactId}`),
                       children: jsx(Tekst, {
                         text: "Contact",
                         startDelayMs: 300,
@@ -759,7 +770,10 @@ export const { PENDING_SCROLL_ANCHOR_SESSION_KEY, Navigatie } = (() => {
                   ],
                 }),
                 !H &&
-                  jsx("div", {
+                  jsx("button", {
+                    type: "button",
+                    "aria-label": E ? "Close menu" : "Open menu",
+                    "aria-expanded": E,
                     className:
                       "lg:hidden flex flex-row justify-end items-center gap-4 col-span-6 p-2 cursor-pointer pointer-events-auto",
                     onClick: () =>
@@ -788,48 +802,26 @@ export const { PENDING_SCROLL_ANCHOR_SESSION_KEY, Navigatie } = (() => {
               ],
             }),
             jsxs("div", {
+              "data-navigatie-onder": "",
               className: "flex justify-between px-4 lg:px-14 py-4 lg:py-7",
               children: [
-                "/" === a && ab
-                  ? jsx(
-                      Tekst,
-                      {
-                        className: "p-2 uppercase",
-                        text: `Kick Zürlohe (c) ${aj}`,
-                        startDelayMs: 300,
-                        letterDelayMs: 40,
-                        scrambleColors: !1,
-                      },
-                      "copy",
-                    )
-                  : jsxs(Fragment, {
-                      children: [
-                        jsx(
-                          Tekst,
-                          {
-                            className: `lg:hidden p-2 uppercase ${overgangKleur} ${E ? "text-l1" : ""}`,
-                            text: `NL ${ah}`,
-                            startDelayMs: 300,
-                            letterDelayMs: 40,
-                            scrambleColors: !1,
-                          },
-                          "time-mobile",
-                        ),
-                        jsx(
-                          Tekst,
-                          {
-                            className: "hidden lg:inline p-2 uppercase",
-                            text: `Amsterdam NL ${ah}`,
-                            startDelayMs: 300,
-                            letterDelayMs: 40,
-                            scrambleColors: !1,
-                          },
-                          "time-desktop",
-                        ),
-                      ],
-                    }),
+                !E &&
+                  jsx(Tekst, {
+                    className: `lg:hidden p-2 uppercase ${overgangKleur}`,
+                    text: `NL ${ah}`,
+                    startDelayMs: 300,
+                    letterDelayMs: 40,
+                    scrambleColors: !1,
+                  }),
                 jsx(Tekst, {
-                  className: `${X} hidden lg:inline lg:bottom-7 lg:left-1/2 lg:fixed p-2 lg:-translate-x-1/2 cursor-pointer pointer-events-auto`,
+                  className: "hidden lg:inline p-2 uppercase",
+                  text: `Amsterdam NL ${ah}`,
+                  startDelayMs: 300,
+                  letterDelayMs: 40,
+                  scrambleColors: !1,
+                }),
+                jsx(Tekst, {
+                  className: `${X} studio-coordinaten hidden lg:inline lg:bottom-7 lg:left-1/2 lg:fixed p-2 lg:-translate-x-1/2 cursor-pointer pointer-events-auto`,
                   onClick: () => scroll.scrollToTop("smooth"),
                   onPointerEnter: L,
                   onPointerLeave: M,
@@ -841,7 +833,7 @@ export const { PENDING_SCROLL_ANCHOR_SESSION_KEY, Navigatie } = (() => {
                 }),
                 !H &&
                   jsx(Wereldbol, {
-                    className: "hidden lg:block p-2 shrink-0",
+                    className: `${E ? "text-l1" : "hidden lg:block"} p-2 shrink-0 pointer-events-auto`,
                   }),
                 E &&
                   jsxs(Fragment, {
@@ -949,10 +941,12 @@ export const { PENDING_SCROLL_ANCHOR_SESSION_KEY, Navigatie } = (() => {
                   startDelayMs: 400,
                 }),
               }),
-              jsx("button", {
-                type: "button",
+              jsx("a", {
+                ref: U ? contact : null,
+                href: contactAdres,
+                "aria-label": "Contact",
                 className: `${_} uppercase text-left cursor-pointer`,
-                onClick: () => ac(`#${contactId}`),
+                onClick: () => F(false),
                 children: jsx(Tekst, {
                   text: "Contact",
                   startDelayMs: 500,

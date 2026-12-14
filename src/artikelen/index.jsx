@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdxTableOfContents } from "../inhoud.js";
 import { Tekst } from "../letters.js";
+import { contactAdres } from "../contact.js";
 import opmaak from "./opmaak.json";
 import projecten from "../projecten.json";
 import verhalen from "./verhalen.json";
@@ -76,13 +77,9 @@ function Voet({ project, gaNaar }) {
           >
             <Label tekst="Work" />
           </button>
-          <button
-            type="button"
-            className={opmaak.link + " text-left cursor-pointer"}
-            onClick={() => gaNaar("/#contact")}
-          >
+          <a className={opmaak.link} href={contactAdres}>
             <Label tekst="Contact" />
-          </button>
+          </a>
         </div>
         <div className="flex flex-col items-start gap-1 font-mono">
           <a

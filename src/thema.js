@@ -213,6 +213,7 @@ export const { ShellMediaProvider, useShellMedia } = (() => {
         value: {
           fontsReady: f,
           soundEnabled: j,
+          muziek: l,
           setSoundEnabled: o,
         },
         children: a,

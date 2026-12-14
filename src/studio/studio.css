@@ -1,0 +1,109 @@
+@font-face {
+  font-family: IBMPlexMono-Medium;
+  src: url(/concept-ice/assets/IBMPlexMono-Medium-897c8c30.woff2)
+    format("woff2");
+  font-display: swap;
+}
+[data-studioroute] {
+  overflow-anchor: none;
+}
+.studio-laag,
+.studio-licht {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 15;
+}
+.studio-licht {
+  position: absolute;
+  visibility: inherit;
+  pointer-events: inherit;
+}
+.studio-laag[data-actief] {
+  visibility: visible;
+}
+.studio-laag[data-interactie] {
+  pointer-events: auto;
+}
+.studio-laag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 52% 12% at 50% 44%,
+    #f8ffffb0,
+    #c0ecff32 35%,
+    transparent 90%
+  );
+  opacity: var(--glans, 0);
+}
+.studio-bronnen,
+.studio-alternatief {
+  position: fixed;
+  z-index: 18;
+  font:
+    10px/1.35 IBMPlexMono-Medium,
+    monospace;
+  color: #fff;
+}
+.studio-bronnen {
+  right: max(24px, 4%);
+  bottom: max(70px, 11%);
+  visibility: hidden;
+  opacity: 0.7;
+}
+.studio-bronnen:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+.studio-laag[data-interactie] ~ .studio-bronnen {
+  visibility: visible;
+}
+.studio-alternatief {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: #070a10;
+  font-size: 15px;
+}
+.studio-alternatief > * {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+html[data-studio] :is([data-navigatie-boven], [data-navigatie-onder]) {
+  color: white;
+}
+html[data-detail]
+  :is([data-navigatie-boven], [data-navigatie-onder], .studio-bronnen) {
+  visibility: hidden;
+}
+html[data-detail] .studio-laag {
+  z-index: 60;
+}
+html[data-studio] .studio-coordinaten {
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-studio]
+  [data-navigatie-boven]
+  button[aria-expanded="false"]
+  > div
+  > div {
+  background-color: white;
+}
+html[data-terug] [data-begin] > :first-child {
+  opacity: var(--tekst, 0);
+  transform: translate3d(0, var(--lift), 0);
+}
+@media (max-width: 700px) {
+  .studio-bronnen {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: 20px;
+    font-size: 9px;
+  }
+}
