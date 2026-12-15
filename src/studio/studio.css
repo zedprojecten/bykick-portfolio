@@ -26,19 +26,6 @@
 .studio-laag[data-interactie] {
   pointer-events: auto;
 }
-.studio-laag::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 52% 12% at 50% 44%,
-    #f8ffffb0,
-    #c0ecff32 35%,
-    transparent 90%
-  );
-  opacity: var(--glans, 0);
-}
 .studio-bronnen,
 .studio-alternatief {
   position: fixed;

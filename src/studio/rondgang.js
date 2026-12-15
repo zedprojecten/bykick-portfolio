@@ -7,11 +7,11 @@ import { reflecteer } from "./venster.js";
 import { schetskamer } from "./schetskamer.js";
 import { gym, lounge } from "./interieur/index.js";
 import { maakHal } from "./hal.js";
-import { maakRoute, vakken } from "./route.js";
+import { maakRoute, vakken, uitbouw } from "./route.js";
 import { besturing } from "./besturing.js";
 
 // Het ophalen loopt parallel aan de preloader van de drie werelden.
-const inrichting = Promise.all([
+export const inrichting = Promise.all([
   maakVoertuigen(),
   bureau(),
   schetskamer(),
@@ -96,15 +96,63 @@ export async function rondgang(
   bediening.voertuigen(roadster, tiger);
   zet(werkplek, 0, -4.3);
   zet(kamer, 0, -6.03);
-  ruit = reflecteer(ruimte, groep, renderer, kamer);
-  zet(sport, 8.65, 1.3, -Math.PI / 2);
-  zet(zit, -8.65, 1.3, Math.PI / 2);
+  const spiegel = new T.Scene();
+  spiegel.matrixWorldAutoUpdate = false;
+  spiegel.background = ruimte.background;
+  spiegel.environment = ruimte.environment;
+  spiegel.fog = ruimte.fog;
+  spiegel.children = [groep];
+  ruit = reflecteer(ruimte, spiegel, renderer, kamer);
+  zet(sport, 8.65 + uitbouw, 1.3, -Math.PI / 2);
+  zet(zit, -8.65 - uitbouw, 1.3, Math.PI / 2);
 
-  // Compileer de materialen en vul de spiegeling vóór de afdaling.
-  await renderer.compileAsync(ruimte, ruimte.camera);
+  await bereidBeeldenVoor(renderer, ruimte, spiegel, kamer);
   if (!ruimte.isSceneVisible) {
     const doel = renderer.getRenderTarget();
     ruimte.composer.render();
     renderer.setRenderTarget(doel);
   }
+}
+
+// De ruit ziet de hal zonder de schetskamer, de vloer ook de kamer.
+// Allebei tekenen ze zonder slagschaduw. Laat de grafische kaart voor
+// die twee lichtstanden en voor het hoofdbeeld vooraf de shaders bouwen.
+async function bereidBeeldenVoor(renderer, ruimte, spiegel, kamer) {
+  function compileer(beeld, metKamer) {
+    const doel = renderer.getRenderTarget();
+    const schaduw = renderer.shadowMap.enabled;
+    const zichtbaar = kamer.visible;
+    try {
+      renderer.setRenderTarget(ruimte.composer.readBuffer);
+      renderer.shadowMap.enabled = beeld === ruimte;
+      kamer.visible = metKamer;
+      return renderer.compileAsync(beeld, ruimte.camera);
+    } finally {
+      renderer.setRenderTarget(doel);
+      renderer.shadowMap.enabled = schaduw;
+      kamer.visible = zichtbaar;
+    }
+  }
+  await compileer(spiegel, false);
+  await compileer(spiegel, true);
+  await compileer(ruimte, true);
+
+  // Verdeel de eerste overdracht van materiaaltexturen over meerdere
+  // beelden zodat de bezoeker ondertussen kan blijven scrollen.
+  const kaarten = new Set();
+  spiegel.traverse(({ material }) => {
+    for (const waarde of Object.values(material ?? {})) {
+      if (waarde?.isTexture && waarde.image && !waarde.isRenderTargetTexture)
+        kaarten.add(waarde);
+    }
+  });
+  let start = performance.now();
+  for (const kaart of kaarten) {
+    renderer.initTexture(kaart);
+    if (performance.now() - start > 6) {
+      await new Promise(requestAnimationFrame);
+      start = performance.now();
+    }
+  }
+  await new Promise(requestAnimationFrame);
 }

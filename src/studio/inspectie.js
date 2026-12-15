@@ -17,7 +17,7 @@ export function voertuigInspectie(camera, motor, aanraak, vertrek) {
       <button type="button" aria-label="Zoom in">+</button>
     </div>
     <div class="tip">${aanraak ? "Drag to rotate  /  Pinch to zoom" : "Drag to rotate  /  Scroll to zoom"}</div>`;
-  document.getElementById("webgl").append(ui);
+  motor.houder.querySelector("#webgl").append(ui);
   const [terug, min, schaal, plus] = ui.querySelectorAll("button");
   const straal = new Raycaster();
   const modellen = new Map();

@@ -1,10 +1,23 @@
+import { bereidGlitchVoor } from "./glitch.js";
 import { station, kristallen } from "./traject.js";
 
 // Eén instantie per document. Projectpagina's ontkoppelen de houder en
 // pauzeren de motor. Zo blijven ook de shaderprogramma's bruikbaar bij terug.
 let instantie;
 export function laadStudio(doel) {
-  instantie ??= voorbereiden(doel);
+  if (!instantie) {
+    // Haal de inrichting op terwijl de motor de drie werelden voorbereidt.
+    // Station kan al starten als de voertuigen of de hal nog niet klaar zijn.
+    const wereld = voorbereiden(doel);
+    const route = import("./rondgang.js").then(async ({ inrichting, rondgang }) => {
+      await inrichting;
+      return rondgang;
+    });
+    const hal = Promise.all([wereld, route]).then(([{ motor }, rondgang]) =>
+      motor.richtIn(rondgang),
+    );
+    instantie = { wereld, hal };
+  }
   return instantie;
 }
 
@@ -27,6 +40,7 @@ async function voorbereiden(doel) {
   motor.isFirstNavigation = false;
   motor.currentSection = "home";
   motor.mainMesh.material = motor.material;
+  motor.glitch = bereidGlitchVoor(motor.material);
   motor.enableScroll = () => {};
   motor.houder = houder;
   motor.scroll.y =
@@ -38,7 +52,6 @@ async function voorbereiden(doel) {
   motor.inBeeld = false;
   let volume = 0;
   let actief = false;
-  let inrichting;
   let koppeling;
   function geluid(niveau) {
     if (volume === niveau) return;
@@ -75,7 +88,7 @@ async function voorbereiden(doel) {
     teken,
     geluid,
     verbind(doel, bediening) {
-      doel.append(houder);
+      if (houder.parentElement !== doel) doel.append(houder);
       koppeling = bediening;
     },
     los() {
@@ -83,12 +96,6 @@ async function voorbereiden(doel) {
       motor.inBeeld = false;
       teken(false);
       houder.remove();
-    },
-    inrichten() {
-      inrichting ??= import("./rondgang.js").then(({ rondgang }) =>
-        motor.richtIn(rondgang),
-      );
-      return inrichting;
     },
     get klaar() {
       return !scherm.renderer.webgl.getContext().isContextLost();

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { uitbouw } from "./route.js";
 
 // Lineaire luminantie van de daklichten, bruggen en wandarmaturen voor
 // metalen. De motor berekent hieruit één voorgefilterde reflectiekaart.
@@ -89,8 +90,8 @@ export function installatie(ruimte, groep, renderer) {
   };
   punt(0, 2.4, -3.88, 0xffad6b, 4, 5);
   for (const s of [-1, 1]) punt(s * 4.11, 1.62, -5.11, 0xc0e2ff, 4.6, 4);
-  punt(-8.72, 2.86, 1.6, 0xffb875, 9, 5.3);
-  punt(8.72, 3.12, 1, 0xffdab1, 9, 5.3);
+  punt(-8.72 - uitbouw, 2.86, 1.6, 0xffb875, 9, 5.3);
+  punt(8.72 + uitbouw, 3.12, 1, 0xffdab1, 9, 5.3);
   // Zacht strijklicht over de kuip en een koel tegenlicht vanaf de gym.
   punt(1.7, 2.7, 6.17, 0xfaf8f5, 3.65, 4.5);
   punt(5.1, 2.21, 3.8, 0xe2edff, 4.8, 3.87);

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { volgLogo } from "./aanraking.js";
 import { voertuigInspectie } from "./inspectie.js";
 import {
   pad,
@@ -9,6 +10,7 @@ import {
   opname,
   eersteVak,
   vakken,
+  uitbouw,
 } from "./route.js";
 
 const { smoothstep, clamp } = T.MathUtils;
@@ -18,12 +20,12 @@ const doelen = [
   ["Tiger Sport 800", -1, 3.38, 1.78, 4.87],
   ["Studio", 3, 0, 1.97, -4.24],
   ["Sketches", 4, 0, 3.47, -6.02],
-  ["Gym", -2, 7.88, 2.66, 1.27],
-  ["Lounge", -3, -7.95, 2.66, 1.17],
+  ["Gym", -2, 7.88 + uitbouw, 2.66, 1.27],
+  ["Lounge", -3, -7.95 - uitbouw, 2.66, 1.17],
 ];
 
-export function kijkpunten(links) {
-  const capsules = vakken.map(({ x, z }, i) => [
+export function kijkpunten(links, haltes = vakken) {
+  const capsules = haltes.map(({ x, z }, i) => [
     links[i].title,
     eersteVak + i,
     x,
@@ -40,13 +42,13 @@ export function kijkpunten(links) {
 
   // Schuif naburige aanraakvlakken langs de verticale stijl of buis
   // zolang ze op het scherm minder dan één knopbreedte uit elkaar staan.
-  function boven(a, b) {
+  function verschuif(a, b, richting) {
     const p = perHalte.get(a),
       q = perHalte.get(b);
     if (p.z < 0 || q.z < 0 || p.z > 1 || q.z > 1) return;
     const dx = Math.abs(p.x - q.x);
     if (dx < 58 && Math.abs(p.y - q.y) < 46) {
-      p.y = T.MathUtils.lerp(q.y - 46, p.y, smoothstep(dx, 46, 58));
+      p.y = T.MathUtils.lerp(q.y + richting * 46, p.y, smoothstep(dx, 46, 58));
     }
   }
   function projecteer(camera, breedte, hoogte) {
@@ -55,9 +57,28 @@ export function kijkpunten(links) {
       scherm.x = (scherm.x + 1) * breedte * 0.5;
       scherm.y = (1 - scherm.y) * hoogte * 0.5;
     }
-    boven(4, 3);
-    boven(eersteVak, eersteVak + 1);
-    boven(eersteVak + 3, eersteVak + 2);
+    verschuif(4, 3, -1);
+    // Verdeel de knoppen vanaf het bureau naar buiten toe. Op smalle
+    // schermen heeft een langere rij soms een derde hoogte nodig.
+    const midden = Math.floor(haltes.length / 2);
+    for (let i = 0; i < haltes.length; i++) {
+      const vak = eersteVak + i;
+      const punt = perHalte.get(vak);
+      const linksaf = i < midden;
+      const afstand = linksaf ? midden - i - 1 : i - midden;
+      if (afstand) {
+        const buur = perHalte.get(vak + (linksaf ? 1 : -1));
+        const dx = Math.abs(punt.x - buur.x);
+        const rij = afstand % (dx < 25 ? 3 : 2);
+        punt.y -= rij * 46 * (1 - smoothstep(dx, 46, 58));
+      } else if (Math.abs(punt.x - perHalte.get(3).x) < 46) {
+        verschuif(3, vak, 1);
+      }
+      if (punt.x >= 12 && punt.x <= breedte - 12)
+        punt.x = clamp(punt.x, 22, breedte - 22);
+      verschuif(linksaf ? 2 : -1, vak, 1);
+      verschuif(linksaf ? -3 : -2, vak, 1);
+    }
   }
   return { punten, projecteer };
 }
@@ -80,7 +101,7 @@ export function besturing(ruimte, motor, route, links) {
   const ui = document.createElement("nav");
   ui.id = "verkennen";
   ui.setAttribute("aria-label", "Studio");
-  document.getElementById("webgl").append(ui);
+  motor.houder.querySelector("#webgl").append(ui);
   const uitleg = document.createElement("div");
   const aanraak = matchMedia("(pointer:coarse)").matches;
   uitleg.textContent = aanraak
@@ -105,7 +126,8 @@ export function besturing(ruimte, motor, route, links) {
     beweeg,
     wissel: (i) => gaNaar(eersteVak + i),
   };
-  const posities = kijkpunten(links);
+  volgLogo(ruimte, motor, navigatie);
+  const posities = kijkpunten(links, haltes);
   const markeringen = posities.punten.map(({ naam, i, plek, scherm }) => {
     const knop = document.createElement("button");
     knop.type = "button";
@@ -119,6 +141,10 @@ export function besturing(ruimte, motor, route, links) {
     ui.append(knop);
     return { i, knop, plek, scherm };
   });
+  // Bij overlap krijgt de rij voorrang. Behoud de tabvolgorde in de hal.
+  markeringen.sort(
+    (a, b) => Number(b.i >= eersteVak) - Number(a.i >= eersteVak),
+  );
 
   function onderbreek() {
     motor.stopAutoCenter();
@@ -190,20 +216,20 @@ export function besturing(ruimte, motor, route, links) {
     const zijpaden = {
       [-2]: opname(
         null,
-        smal ? 2.54 : 3.54,
+        (smal ? 2.54 : 3.54) + uitbouw,
         1.49,
         0.89,
-        8.65,
+        8.65 + uitbouw,
         1.08,
         1.3,
         smal ? 69 : 53,
       ),
       [-3]: opname(
         null,
-        smal ? -5.36 : -5.91,
+        (smal ? -5.36 : -5.91) - uitbouw,
         1.44,
         0.02,
-        -8.98,
+        -8.98 - uitbouw,
         0.84,
         2.64,
         smal ? 74 : 56,
@@ -317,16 +343,28 @@ export function besturing(ruimte, motor, route, links) {
   });
   // In de studio loopt S achteruit. Verwerk die toets vóór de algemene
   // geluidssneltoets, ook nadat een projectpagina is bezocht.
-  window.addEventListener("keydown", (e) => {
-    if (!actief || !motor.inBeeld || inspectie.actief || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented)
-      return;
-    if (e.code === "Escape") gaNaar(1);
-    if (["KeyW", "KeyS", "KeyD", "KeyA"].includes(e.code)) {
-      e.preventDefault();
-      if (!toetsen.size) onderbreek();
-      toetsen.add(e.code);
-    }
-  }, true);
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (
+        !actief ||
+        !motor.inBeeld ||
+        inspectie.actief ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.defaultPrevented
+      )
+        return;
+      if (e.code === "Escape") gaNaar(1);
+      if (["KeyW", "KeyS", "KeyD", "KeyA"].includes(e.code)) {
+        e.preventDefault();
+        if (!toetsen.size) onderbreek();
+        toetsen.add(e.code);
+      }
+    },
+    true,
+  );
   window.addEventListener("keyup", (e) => toetsen.delete(e.code));
   // Een horizontaal trackpadgebaar bedient de pijlen van de bestaande
   // galerij. Laat de uitloop van hetzelfde gebaar geen tweede stap zetten.

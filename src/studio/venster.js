@@ -43,11 +43,10 @@ export function venster() {
 
 // Spiegel de hal in het glas. De schuine nabijgrens ligt op de ruit zelf,
 // zodat het atelier en de achterwand nooit voor de spiegelcamera staan.
-export function reflecteer(ruimte, groep, renderer, kamer) {
+export function reflecteer(ruimte, hal, renderer, kamer) {
   const glas = kamer.getObjectByName("Glazen pui");
   const doel = new T.WebGLRenderTarget(640, 448, { type: T.HalfFloatType });
-  const camera = new T.PerspectiveCamera(),
-    hal = new T.Scene();
+  const camera = new T.PerspectiveCamera();
   const blik = new T.Vector3(),
     snede = new T.Plane(),
     vlak = new T.Vector4(),
@@ -57,11 +56,6 @@ export function reflecteer(ruimte, groep, renderer, kamer) {
     projectie = new T.Matrix4();
   const u = glas.material.uniforms;
   u.hal.value = doel.texture;
-  hal.matrixWorldAutoUpdate = false;
-  hal.background = ruimte.background;
-  hal.environment = ruimte.environment;
-  hal.fog = ruimte.fog;
-  hal.children = [groep];
   let laatst = -1;
   return (oog, tijd) => {
     if (tijd - laatst < 0.033) return;

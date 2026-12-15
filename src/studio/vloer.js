@@ -1,8 +1,9 @@
 import * as T from "three";
+import { vakken, stap, uitbouw, eersteAs } from "./route.js";
 import { tekenSpiegel } from "./venster.js";
 
 // Een gespiegelde camera ziet de echte hal, inclusief de schetskamer
-// en de vier vitrines. Alleen de vloer zelf ontbreekt in die tweede gezichtslijn.
+// en alle vitrines. Alleen de vloer zelf ontbreekt in die tweede gezichtslijn.
 export function gietvloer(ruimte, groep, renderer, beton) {
   const doel = new T.WebGLRenderTarget(800, 500, {
     type: T.HalfFloatType,
@@ -15,6 +16,8 @@ export function gietvloer(ruimte, groep, renderer, beton) {
   const projectie = new T.Matrix4();
   const mat = new T.ShaderMaterial({
     uniforms: {
+      maat: { value: new T.Vector4(uitbouw, eersteAs, stap, vakken[0].z) },
+      uitersten: { value: new T.Vector2(-vakken[0].x, vakken.at(-1).x) },
       spiegeling: { value: doel.texture },
       beton: { value: beton },
       projectie: { value: projectie },
@@ -30,6 +33,8 @@ export function gietvloer(ruimte, groep, renderer, beton) {
         gl_Position=projectionMatrix*viewMatrix*p;
       }`,
     fragmentShader: `
+      uniform vec4 maat;
+      uniform vec2 uitersten;
       uniform sampler2D spiegeling;
       uniform sampler2D beton;
       varying vec4 vStraal;
@@ -81,21 +86,24 @@ export function gietvloer(ruimte, groep, renderer, beton) {
         schaduw*=1.-.96*vlak(abs(motorPos)-vec2(.711,0.),vec2(.062,.041),.08);
         for(int i=0;i<2;i++){
           float s=float(i)*2.-1.;
-          schaduw*=1.-.75*vlak(p-vec2(s*8.8,1.3),vec2(1.85,3.52),.6);
-          schaduw*=1.-.55*vlak(p-vec2(s*8.3,-4.8),vec2(1.,1.8),.6);
+          schaduw*=1.-.75*vlak(p-vec2(s*(8.8+maat.x),1.3),vec2(1.85,3.52),.6);
+          schaduw*=1.-.55*vlak(p-vec2(s*(8.3+maat.x),-4.8),vec2(1.,1.8),.6);
         }
         schaduw*=1.-.94*vlak(p-vec2(0.,-4.3),vec2(2.,.4),.45);
-        vec2 voet=vec2(abs(abs(p.x)-4.11)-1.02,p.y+5.3);
+        // Exact de dichtstbijzijnde voet, ook bij een oneven verdeling.
+        float einde=p.x<0.?uitersten.x:uitersten.y;
+        float asX=maat.y+maat.z*round((abs(p.x)-maat.y)/maat.z);
+        vec2 voet=vec2(abs(p.x)-clamp(asX,maat.y,einde),p.y-maat.w);
         schaduw*=1.-.94*vlak(voet,vec2(.04),.82);
         // Matte zone rond het keramiek houdt de galerijtekst leesbaar.
         reflectie*=1.-.71*vlak(voet,vec2(.75,1.58),.83);
-        schaduw*=smoothstep(.0,1.5,min(11.55-abs(p.x),12.8-abs(p.y-1.8)))*.8+.2;
+        schaduw*=smoothstep(.0,1.5,min(11.55+maat.x-abs(p.x),12.8-abs(p.y-1.8)))*.8+.2;
         vec3 kleur=basis*schaduw+reflectie*(.24+.52*glans)*(.16+g+nerf.x+fijn.x)*(.68+.32*schaduw);
         gl_FragColor=vec4(kleur*(1.-naad*.66),1.);
       }`,
   });
   mat.onBuild = () => {};
-  const vlak = new T.Mesh(new T.PlaneGeometry(23.2, 25.8), mat);
+  const vlak = new T.Mesh(new T.PlaneGeometry(23.2 + uitbouw * 2, 25.8), mat);
   vlak.name = "Gevlinderd beton";
   vlak.position.z = 1.8;
   vlak.rotation.x = -Math.PI / 2;

@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
+import { useRouteTransitionController } from "../overgang.js";
 import { useShellMedia } from "../thema.js";
 import { useFormaat } from "../scroll.js";
 import { traject } from "./traject.js";
@@ -10,14 +11,16 @@ import "./studio.css";
 export function Studio({ begin, sterren, einde, pauze }) {
   const scherm = useRef(null);
   const geluid = useRef(false);
+  const verbinding = useRef(null);
   const lenis = useLenis();
-  const { soundEnabled, muziek } = useShellMedia();
+  const { soundEnabled, muziek, fontsReady } = useShellMedia();
+  const { readyToLoadHeavy } = useRouteTransitionController();
   const { height, width } = useFormaat();
   const [mislukt, meld] = useState(false);
   geluid.current = soundEnabled;
   useLayoutEffect(() => {
     if (!lenis || !sterren.current || !einde.current) return;
-    return verbind({
+    verbinding.current = verbind({
       lenis,
       pauze,
       muziek,
@@ -28,7 +31,16 @@ export function Studio({ begin, sterren, einde, pauze }) {
       einde: einde.current,
       scherm: scherm.current,
     });
+    return () => {
+      verbinding.current.los();
+      verbinding.current = null;
+    };
   }, [lenis, pauze, muziek, begin, sterren, einde]);
+  useEffect(() => {
+    // De openingsscène en letters krijgen voorrang. De onthulling van Hello
+    // hoeft zelf niet te wachten op de modellen en texturen van de Studio.
+    if (readyToLoadHeavy && fontsReady) verbinding.current?.laad();
+  }, [readyToLoadHeavy, fontsReady, lenis]);
   return (
     <section
       ref={einde}

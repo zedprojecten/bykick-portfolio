@@ -85,7 +85,7 @@ We built this website around a single photograph of the resort. Each point in th
         title: "////// Haarlem",
         content: `The last crystal carries a miniature of Kick’s desk. A row of screens curves around one chair. Follow the desk down to the studio in Haarlem and you’ll find the two apps and the resort website taking shape here.
 
-Through the glass you can see Kick sketching on a whiteboard in the next room. Nine marks take shape in four columns of white light. Move left or right to explore them. Run a finger through the dots and watch the pieces find their way back.`,
+Through the glass you can see Kick sketching on a whiteboard in the next room. Each mark takes shape in its own column of white light. Move left or right to explore them. Run a finger through the dots and watch the pieces find their way back.`,
         socialTitle: "/// Studio",
         social: [{ name: "01", link: "https://webdesign.bykick.nl/over" }],
         linkTitle: "/// Next",

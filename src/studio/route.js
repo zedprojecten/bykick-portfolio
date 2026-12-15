@@ -1,29 +1,36 @@
 import { Vector3, MathUtils } from "three";
+import inhoud from "./inhoud.js";
 
-// De doorvoeren in vloer en plafond blijven op hun plek. Een langere
-// projectenlijst krijgt extra haltes in dezelfde vier vitrines.
-export const vakken = [-5.13, -3.09, 3.09, 5.13].map((x) => ({
-  x,
-  y: 1.48,
-  z: -5.3,
-  schaal: 2.64,
-}));
+// Eén vaste plaats per werk. De hartafstand houdt ook de brede voeten
+// vrij van elkaar. De opening van de schetskamer blijft op de middenas.
+export const stap = 2.04;
+export const eersteAs = 3.09;
+function verdeel(aantal) {
+  const links = Math.floor(aantal / 2);
+  return Array.from({ length: aantal }, (_, i) => ({
+    x:
+      i < links
+        ? -eersteAs - stap * (links - i - 1)
+        : eersteAs + stap * (i - links),
+    y: 1.48,
+    z: -5.3,
+    schaal: 2.64,
+  }));
+}
+export const vakken = verdeel(inhoud.links.length);
+export const uitbouw = stap * Math.max(0, Math.ceil(vakken.length / 2) - 2);
+
 const aanloop = [1.1, 2.4, 3.8, 5.1];
 export const eersteVak = aanloop.length + 1;
 const { lerp, clamp, smoothstep } = MathUtils;
 
 export function maakRoute(aantal) {
-  const haltes = [];
   let honderdsten = 652;
-  for (let i = 0; i < aantal; i++) {
-    const rijBegin = i % vakken.length === 0;
-    // Een los laatste werk komt naast de eerste halte. Zo maakt de
-    // camera ook bij een reeks van 5, 9 of 13 een stap terug naar de start.
-    const vak = rijBegin && i === aantal - 1 ? 1 : i % vakken.length;
-    // Geef de oversteek langs het bureau tijd, ook met veertien werken.
-    if (i) honderdsten += rijBegin ? 80 : 52;
-    haltes.push({ ...vakken[vak], vak, rit: honderdsten / 100 });
-  }
+  const haltes = verdeel(aantal).map((plek, vak) => {
+    // De camera steekt het bureau één keer over, in dezelfde richting.
+    if (vak) honderdsten += vak === Math.floor(aantal / 2) ? 108 : 52;
+    return { ...plek, vak, rit: honderdsten / 100 };
+  });
   const stops = [...aanloop, ...haltes.map((v) => v.rit)];
   const lengte = (honderdsten + 192) / 100;
   const begin = haltes[0].rit,
@@ -63,19 +70,26 @@ export function pad(aspect, { haltes, lengte } = maakRoute(vakken.length)) {
   const closeUp = ({ rit, x, y, z }) =>
     opname(rit, x, y - 0.03, z + afstand, x, lerp(1.38, 1.42, t), z, glas);
   const laatste = haltes.at(-1);
+  // Houd de buitenste vitrines en hun aanraakvlakken binnen de uitsnede.
+  const breedteRij = Math.max(-haltes[0].x, laatste.x) + 1.52;
+  const entree = 12.18 + 0.86 * t;
+  const kijkhoek = Math.max(
+    lerp(0.78, 0.67, t),
+    breedteRij / (entree - laatste.z),
+  );
   return [
     opname(0, 0, 6.65, 13.69, 0, 1.1, -0.2, 68),
     opname(
       1.1,
       0,
       1.49,
-      12.18 + 0.86 * t,
+      entree,
       0,
       2.18,
       -4,
       Math.max(
         lerp(breed ? 52 : 56, 88, t),
-        (Math.atan(lerp(0.78, 0.67, t) / aspect) * 360) / Math.PI,
+        (Math.atan(kijkhoek / aspect) * 360) / Math.PI,
       ),
     ),
     opname(
@@ -159,7 +173,7 @@ export function cameraOp(rit, route) {
     camera.hoek += 0.24 * boog;
     camera.fov += 11 * boog;
   }
-  if (i > eersteVak && i < route.length - 2) {
+  if (i > eersteVak && i < route.length - 1) {
     const breed = Math.abs(b.pos.x - a.pos.x) > 3;
     camera.pos.z += (breed ? 1.02 : 0.42) * boog;
     camera.pos.y += (breed ? 0.43 : 0.15) * boog;
@@ -177,23 +191,32 @@ const obstakels = [
   [-2.32, 2.32, -5.12, -3.45],
   [1, 2.28, -3.67, -2.49],
   ...vakken.map(({ x, z }) => [x - 1.11, x + 1.11, -7, z + 1.14]),
-  [-5.7, 5.7, -8, -7.11],
+  [-5.7 - uitbouw, 5.7 + uitbouw, -8, -7.11],
   [-2.32, 2.32, -7.11, -5.64],
   [0.73, 2.32, -5.64, -5.12],
   ...[-1, 1].flatMap((s) =>
     [-5.65, -0.65, 4.35, 9.35].map((z) => [
-      s * 6.47 - 0.6,
-      s * 6.47 + 0.6,
+      s * (6.47 + uitbouw) - 0.6,
+      s * (6.47 + uitbouw) + 0.6,
       z - 0.6,
       z + 0.6,
     ]),
   ),
-  [-10.7, -6.51, -2.5, 5.25],
-  [6.51, 10.7, -2.5, 5.25],
-  [-10.7, -5.24, -6, -5.5],
-  [5.24, 10.7, -6, -5.5],
+  ...[-1, 1].map((s) => [
+    s * (8.605 + uitbouw) - 2.095,
+    s * (8.605 + uitbouw) + 2.095,
+    -2.5,
+    5.25,
+  ]),
+  [-10.7 - uitbouw, -5.24 - uitbouw, -6, -5.5],
+  [5.24 + uitbouw, 10.7 + uitbouw, -6, -5.5],
 ];
-const grens = { links: -10.44, rechts: 10.44, achter: -5.94, voor: 13.12 };
+const grens = {
+  links: -10.44 - uitbouw,
+  rechts: 10.44 + uitbouw,
+  achter: -5.94,
+  voor: 13.12,
+};
 export function vrij({ x, z }) {
   return (
     x >= grens.links &&

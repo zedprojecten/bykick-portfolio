@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 
 import { ingebouwdeMotor } from "../studio-bron/inbouw.mjs";
-import { maakRoute } from "../src/studio/route.js";
+import { PerspectiveCamera } from "three";
+import inhoud from "../src/studio/inhoud.js";
+import { kijkpunten } from "../src/studio/besturing.js";
+import { maakRoute, pad, eersteVak, vrij, wandelen } from "../src/studio/route.js";
 import { traject, station, laatste, einde, route, kristallen, landing } from "../src/studio/traject.js";
 
 const lees = bestand => readFileSync(bestand, "utf8");
@@ -53,15 +56,63 @@ test("Eén homepage bedient het sterrenveld, de Studio en de terugkeer", () => {
   assert.ok(lees("src/contact.js").includes("mailto:hi@bykick.nl"));
 });
 
-test("De laatste capsule blijft apart van de terugkeer, ook bij meer projecten", () => {
+test("Elk logo heeft een eigen volume en is vanaf de ingang bereikbaar", () => {
+  const merken = inhoud.links.map(({vdb}) => vdb);
+  for (const naam of ["linkedin", "bykick", "worktailored", "vonk", "haarlemwonen", "svdb", "laboetie", "loft", "nearme"]) {
+    assert.ok(merken.includes(naam), naam);
+  }
+  assert.equal(new Set(merken).size, merken.length);
+  for (const naam of merken) {
+    assert.ok(statSync("public/warehouse/assets/images/volumes/" + naam + ".ktx2").size > 0);
+  }
+  const routepunten = pad(1.6, route);
+  for (const [i, vak] of route.haltes.entries()) {
+    const doel = routepunten[eersteVak + i].pos;
+    assert.equal(doel.x, vak.x);
+    assert.ok(vrij(doel) && wandelen(routepunten[1].pos, doel));
+  }
+});
+
+test("De rij groeit in de breedte en de laatste capsule blijft apart van de terugkeer", () => {
   for (const aantal of [4, 9, 10, 12, 14]) {
     const { haltes, lengte, fase } = maakRoute(aantal);
     assert.equal(haltes.length, aantal);
+    assert.equal(new Set(haltes.map(h => h.vak)).size, aantal);
+    for (const aspect of [375 / 812, 768 / 1024, 16 / 9]) {
+      const ingang = pad(aspect, maakRoute(aantal))[1];
+      for (const h of haltes) {
+        const half = Math.tan(ingang.fov * Math.PI / 360) * aspect * (ingang.pos.z - h.z);
+        assert.ok(Math.abs(h.x) + 0.92 < half);
+      }
+    }
     for (let i = 1; i < aantal; i++) {
-      assert.notEqual(haltes[i].vak, haltes[i - 1].vak);
+      assert.ok(haltes[i].x - haltes[i - 1].x >= 1.83);
       assert.ok(fase(haltes[i].rit) > fase(haltes[i - 1].rit));
     }
     assert.ok(lengte - 1.02 - haltes.at(-1).rit > 0.88);
+  }
+});
+
+test("De aanraakpunten van de capsules blijven vrij bij een lange rij op mobiel", () => {
+  for (const aantal of [9, 10, 11, 12, 13, 14]) {
+    const rij = maakRoute(aantal);
+    const knoppen = kijkpunten(inhoud.links.concat(Array(5).fill({ title: "Test" })), rij.haltes);
+    const werken = knoppen.punten.filter(p => p.i >= eersteVak);
+    assert.equal(werken.length, aantal);
+    for (const [w, h] of [[320, 720], [375, 812], [390, 844], [430, 932], [768, 1024], [844, 390]]) {
+      const ingang = pad(w / h, rij)[1];
+      const camera = new PerspectiveCamera(ingang.fov, w / h, 0.035, 90);
+      camera.position.copy(ingang.pos);
+      camera.rotation.x = ingang.helling;
+      camera.updateMatrixWorld(true);
+      knoppen.projecteer(camera, w, h);
+      for (const [i, { scherm: p }] of werken.entries()) {
+        assert.ok(p.x >= 22 && p.x <= w - 22 && p.y >= 85 && p.y <= h - 78);
+        for (const { scherm: q } of werken.slice(0, i)) {
+          assert.ok(Math.hypot(p.x - q.x, p.y - q.y) >= 44, w + "px bij " + aantal + " werken");
+        }
+      }
+    }
   }
 });
 

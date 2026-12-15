@@ -42,12 +42,11 @@ export function verbind({
     boven,
     negeerTot = 0,
     wissel = 0,
-    klaarTimer,
-    ladenHal;
+    wachtTimer,
+    wachtpunt;
   let frame, wijziging, laatsteVolume, laatsteInvoer;
   let vorige = -1;
   let rond = false;
-  let laden = false;
 
   function meet() {
     const y = baan?.positie(lenis.scroll);
@@ -108,17 +107,46 @@ export function verbind({
     teken();
   }
 
-  async function laad() {
-    if (bezig) return;
-    bezig = true;
-    klaarTimer = setTimeout(
-      () => fout("De eerste scène liet te lang op zich wachten."),
+  // Alleen bij een heel snelle sprong of trage verbinding moet het laatste
+  // volledige beeld even blijven staan. Bewaar ook het doel van de beweging.
+  function wachtOp(positie) {
+    wachtTimer ??= setTimeout(
+      () => fout("De studio is niet op tijd geladen."),
       45000,
     );
+    const doel = Math.max(lenis.scroll, lenis.targetScroll);
+    wachtpunt = { positie, doel };
+    lenis.scrollTo(positie, direct);
+  }
+
+  function hervat() {
+    clearTimeout(wachtTimer);
+    wachtTimer = null;
+    const wacht = wachtpunt;
+    wachtpunt = null;
+    // Een beweging terug naar het portfolio heeft altijd voorrang.
+    if (
+      wacht &&
+      Math.abs(lenis.scroll - wacht.positie) <= 1 &&
+      Math.abs(lenis.targetScroll - wacht.positie) <= 1
+    )
+      lenis.scrollTo(wacht.doel, direct);
+    vorige = -1;
+    teken();
+  }
+
+  async function laad() {
+    if (bezig || weg) return;
+    bezig = true;
     try {
-      studio = await laadStudio(scherm);
+      const { wereld, hal } = laadStudio(scherm);
+      hal.then(() => {
+        if (weg || mislukt) return;
+        halKlaar = true;
+        hervat();
+      }, fout);
+      studio = await wereld;
       if (weg || mislukt) return;
-      clearTimeout(klaarTimer);
       motor = studio.motor;
       artikel = details(motor, laag, spring);
       studio.verbind(scherm, {
@@ -131,25 +159,10 @@ export function verbind({
         spring(2.35 + kristallen.indexOf(leesDetail()));
         artikel.volg();
       }
-      vorige = -1;
-      teken();
+      hervat();
     } catch (error) {
       fout(error);
     }
-  }
-
-  function richtIn() {
-    if (laden) return;
-    laden = true;
-    ladenHal = setTimeout(
-      () => fout("De studio is niet op tijd geladen."),
-      45000,
-    );
-    studio.inrichten().then(() => {
-      clearTimeout(ladenHal);
-      halKlaar = true;
-      vorige = -1;
-    }, fout);
   }
 
   function mengGeluid(studioAandeel) {
@@ -179,7 +192,7 @@ export function verbind({
     vorige = px;
     laatsteInvoer = hoorbaar;
     const { vlucht, y, nadering, vertrek, terug } = baan.stand(px);
-    if (vlucht >= -2 || leesDetail()) laad();
+    if (!bezig && (vlucht >= -2 || leesDetail())) laad();
     if (mislukt) {
       const toon = vlucht > 6.5;
       scherm.removeAttribute("data-actief");
@@ -191,14 +204,11 @@ export function verbind({
       return;
     }
     if (!motor) {
-      // Houd op een trage verbinding het laatste volledige sterrenbeeld vast.
-      if (vlucht > 6.65)
-        lenis.scrollTo(Math.floor(boven - 1.36 * hoogte), direct);
+      if (vlucht > 6.65) wachtOp(Math.floor(boven - 1.36 * hoogte));
       return;
     }
-    if (vlucht >= 4) richtIn();
     if (!halKlaar && y > landing) {
-      lenis.scrollTo(Math.floor(baan.pixel(landing)), direct);
+      wachtOp(Math.floor(baan.pixel(landing)));
       return;
     }
     const zichtbaar = vlucht > 6.5;
@@ -229,6 +239,7 @@ export function verbind({
     motor.inBeeld = interactie;
     studio.teken(zichtbaar);
     sterren.style.opacity = String(1 - verloop(vlucht, 6.18, 6.83));
+    motor.glitch(minder.matches ? 0 : terug, hoogte);
     if (!zichtbaar) {
       rond = false;
       return;
@@ -236,8 +247,6 @@ export function verbind({
     if (!studio.klaar) return fout("De grafische context is onderbroken.");
     motor.nadering = minder.matches ? 1 : nadering;
     motor.scroll.targetY2 = y;
-    const licht = minder.matches ? 0 : Math.sin(terug * Math.PI);
-    scherm.style.setProperty("--glans", String(licht));
     // De centrale opening volgt het verdwijnpunt van de sterren. Bij aankomst
     // vult het echte WebGL-beeld alle hoeken, ook in een liggende uitsnede.
     if (entree < 1 && !minder.matches) {
@@ -250,19 +259,6 @@ export function verbind({
         (rand + 0.32 * straal) +
         "px)";
     } else scherm.style.removeProperty("mask-image");
-    // Door de bovenring van de capsule wordt de echte Hello-scène zichtbaar.
-    // Houd de tekst buiten beeld tot de rand van de ring voorbij is.
-    const glas = motor.houder.style;
-    if (terug > 0 && terug < 1 && !minder.matches) {
-      const diagonaal = Math.hypot(0.5 * breedte, 0.56 * hoogte);
-      const rand = (1.24 * terug - 0.23) * diagonaal;
-      glas.maskImage =
-        "radial-gradient(circle at 50% 44%,transparent " +
-        rand +
-        "px,#000 " +
-        (rand + 0.23 * diagonaal) +
-        "px)";
-    } else glas.removeProperty("mask-image");
     const uit = minder.matches ? terug : verloop(terug, 0.83, 1);
     scherm.style.opacity = String(
       (minder.matches ? entree : verloop(vlucht, 6.5, 6.99)) * (1 - uit),
@@ -346,19 +342,19 @@ export function verbind({
   const stop = lenis.on("scroll", teken);
   meet();
   stap();
-  return () => {
+  function los() {
     weg = true;
     stop();
     pasAan.disconnect();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(wijziging);
-    clearTimeout(klaarTimer);
-    clearTimeout(ladenHal);
+    clearTimeout(wachtTimer);
     lenis.options.virtualScroll = invoer;
     window.removeEventListener("keydown", toets, true);
     standen.forEach((naam) => blad.removeAttribute(naam));
     artikel?.los();
     studio?.los();
     if (muziek.current) muziek.current.volume = 0.35;
-  };
+  }
+  return { laad, los };
 }

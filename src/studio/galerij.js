@@ -1,7 +1,6 @@
 import { MathUtils, Sphere, TextureLoader, Vector3 } from "three";
-import { vakken } from "./route.js";
 
-// Vier onafhankelijke positiebuffers, één invoerveld en één set shaders.
+// Iedere capsule houdt haar eigen deeltjes, met één gedeeld invoerveld.
 // De originele verdeling, het licht en de UBO komen rechtstreeks uit
 // de engine. Alleen matrices en veranderlijke scalars verschillen per vak.
 function materiaal(bron) {
@@ -32,16 +31,6 @@ function materiaal(bron) {
     blendSrc,
     transparent,
   });
-}
-
-// Elk paar vitrines houdt zijn inhoud tot de camera de andere zijde
-// heeft bereikt. Zo staat bij doorbladeren het volgende paar al klaar.
-export function bezetting(index, aantal) {
-  const links = Math.floor((index + 1) / 4) * 4;
-  const rechts = Math.max(0, Math.floor((index - 1) / 4)) * 4 + 2;
-  // Bij één overgebleven werk staat de eerste capsule er al naast.
-  const paar = links === aantal - 1 ? [0, links] : [links, links + 1];
-  return [...paar, rechts, rechts + 1].map((i) => (i < aantal ? i : i - 4));
 }
 
 // Van dichtbij staat de witte voet achter de titel. Verzwak alleen daar
@@ -95,13 +84,11 @@ function lichtval(ruimte, onderkant) {
 function memoji(vorm, beeld) {
   const { material, computationMaterial } = vorm;
   const { uRotation, uCubeSize, uVolumeScale } = computationMaterial.uniforms;
-  const zichtbaar = { value: false };
   Object.assign(material.uniforms, {
     uRotation,
     uCubeSize,
     uVolumeScale,
     tPortret: { value: beeld },
-    uPortret: zichtbaar,
   });
   material.vertexShader = material.vertexShader
     .replace(
@@ -109,7 +96,6 @@ function memoji(vorm, beeld) {
       `
       varying float vShadow;
       varying vec4 vTint;
-      uniform bool uPortret;
       uniform float uRotation, uVolumeScale, uCubeSize;
       uniform sampler2D tPortret;`,
     )
@@ -117,13 +103,10 @@ function memoji(vorm, beeld) {
       "vec3 pos = posData.xyz;",
       `
       vec3 pos = posData.xyz;
-      vTint = vec4(0.);
-      if (uPortret) {
-        float x = dot(pos.xz, vec2(cos(uRotation),sin(uRotation)));
-        // De 154 pixels hoge contour beslaat 54 van de 64 lagen.
-        vec2 uvPortret = .5 + vec2(x,pos.y) * uVolumeScale / uCubeSize * (154.*64./(54.*180.));
-        vTint = texture2D(tPortret, uvPortret);
-      }`,
+      float x = dot(pos.xz, vec2(cos(uRotation),sin(uRotation)));
+      // De 154 pixels hoge contour beslaat 54 van de 64 lagen.
+      vec2 uvPortret = .5 + vec2(x,pos.y) * uVolumeScale / uCubeSize * (154.*64./(54.*180.));
+      vTint = texture2D(tPortret, uvPortret);`,
     );
   const kleur = "vec3 color = mix(uColorDark, uColorLight, ramp);";
   material.fragmentShader = material.fragmentShader
@@ -138,7 +121,6 @@ function memoji(vorm, beeld) {
       vec3 merk = vTint.rgb * (.44 + .56 * vTint.rgb);
       color = mix(color, merk * (.39 + .83 * ramp) + .04 * color, vTint.a);`,
     );
-  return zichtbaar;
 }
 
 export async function galerij(ruimte, bediening, haltes, links) {
@@ -162,7 +144,7 @@ export async function galerij(ruimte, bediening, haltes, links) {
     ...vdbs.map((t) => t._loaded),
   ]);
   bron.geometry.boundingSphere = new Sphere(new Vector3(), 0.47);
-  const modellen = vakken.map(({ x, y, z, schaal }, i) => {
+  const modellen = haltes.map(({ x, y, z, schaal }, i) => {
     const vorm =
       i === 0
         ? bron
@@ -179,28 +161,32 @@ export async function galerij(ruimte, bediening, haltes, links) {
             },
           );
     if (i > 0) ruimte.add(vorm);
-    vorm.name = "Deeltjes " + (i + 1);
+    vorm.name = "Deeltjes " + links[i].title;
     vorm.position.set(x, y, z);
     vorm.scale.setScalar(schaal);
     vorm.updateMatrixWorld(true);
     vorm.frustumCulled = true;
     vorm.material.uniforms.uAlpha.value = 1;
     const u = vorm.computationMaterial.uniforms;
+    u.tVolume.value = vdbs[i];
+    u.uVolumeScale.value = vdbScales[i];
     u.uInteractForce.value = 0;
     u.uRotation.value = 0.14 * i;
     return vorm;
   });
   stil.dispose();
-  const portretVak = haltes[merk]?.vak;
-  const toonPortret = beeld && memoji(modellen[portretVak], beeld);
+  if (beeld) memoji(modellen[merk], beeld);
 
-  // Terwijl de reis nog buiten is, vormen de andere drie logo's zich
-  // over meerdere frames, net als het eerste volume in initializeShape.
-  let opgewarmd = 0;
+  // Verdeel de opbouw over de aanvlucht. De eerste simulatie van de
+  // motor vormt zich al tijdens initializeShape. Per beeld krijgen maximaal
+  // drie andere logo's een rekenstap, hoe lang de rij ook wordt.
+  let stap = 0;
+  const aantal = modellen.length - 1;
   function opwarmen() {
-    if (ruimte.isSceneVisible || ++opgewarmd > 64) return;
-    for (const vorm of modellen.slice(1))
-      vorm.compute(undefined, ruimte, ruimte.camera);
+    if (ruimte.isSceneVisible || stap >= aantal * 64) return;
+    for (let i = 0; i < Math.min(3, aantal); i++) {
+      modellen[1 + (stap++ % aantal)].compute(undefined, ruimte, ruimte.camera);
+    }
     requestAnimationFrame(opwarmen);
   }
   requestAnimationFrame(opwarmen);
@@ -215,27 +201,9 @@ export async function galerij(ruimte, bediening, haltes, links) {
   const dim = lichtval(ruimte, UI.bottom);
   const tonen = UI.enable.bind(UI);
   UI.enable = () => (bediening.bijGlas ? tonen() : UI.disable());
-  let keuze = -1;
-  function vul(index, alleenDoel = false) {
-    if (index === keuze) return;
-    // Bij de sprong van de laatste naar de eerste kan de oude capsule
-    // nog in beeld staan. Vul de overige vakken pas na aankomst.
-    keuze = alleenDoel ? -1 : index;
-    const logos = alleenDoel ? [index] : bezetting(index, haltes.length);
-    for (const logo of logos) {
-      const vorm = modellen[haltes[logo].vak];
-      if (vorm.userData.logo === logo) continue;
-      vorm.userData.logo = logo;
-      if (haltes[logo].vak === portretVak) toonPortret.value = logo === merk;
-      const u = vorm.computationMaterial.uniforms;
-      u.tVolume.value = vdbs[logo];
-      u.uVolumeScale.value = vdbScales[logo];
-    }
-  }
-  vul(0);
   function activeer(i) {
     motor.currentLink = i;
-    motor.mesh = modellen[haltes[i].vak];
+    motor.mesh = modellen[i];
     motor.mesh.add(UI.group);
     soundControl.mesh.position.copy(motor.mesh.position);
     soundControl.mesh.scale.copy(motor.mesh.scale);
@@ -245,7 +213,6 @@ export async function galerij(ruimte, bediening, haltes, links) {
   // Pijlen, tik, veeg en toetsen maken dezelfde keuze. De motor geeft
   // de nieuwe capsule zijn eigen impuls, geluid en overgang van de tekst.
   motor.naarVak = () => {
-    vul(motor.currentLink, true);
     activeer(motor.currentLink);
     bediening.wissel(motor.currentLink);
   };
@@ -257,8 +224,6 @@ export async function galerij(ruimte, bediening, haltes, links) {
           Math.abs(b.rit - rit) < Math.abs(haltes[a].rit - rit) ? i : a,
         0,
       );
-      // Vanuit de hal verwijzen de vier stippen altijd naar het eerste viertal.
-      vul(bediening.bijGlas ? index : 0);
       if (index !== motor.currentLink) {
         activeer(index);
         if (UI.enabled) UI.bottom.show(1, false, false);
@@ -284,7 +249,7 @@ export async function galerij(ruimte, bediening, haltes, links) {
       if (vorm !== motor.mesh) u.uInteractForce.value = 0;
       // Geef het logo een glijdende draai ter hoogte van de bezoeker.
       // Ook na lang wachten blijft de voorkant leesbaar en de rug uit zicht.
-      const slag = links[vorm.userData.logo].draai ?? 0.32;
+      const slag = links[i].draai ?? 0.32;
       u.uRotation.value = slag * Math.sin(tijd * 0.61 + i * 1.72);
       vorm.material.uniforms.uSize.value = puntgrootte * vorm.scale.x;
       vorm.material.uniforms.uVisible.value = 1;

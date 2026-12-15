@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium, devices } from "playwright";
+import inhoud from "../src/studio/inhoud.js";
 import {
   traject,
   station,
@@ -27,6 +28,8 @@ try {
       deviceScaleFactor: 1,
     });
     const fouten = [];
+    const bronnen = new Set();
+    pagina.on("request", (r) => bronnen.add(new URL(r.url()).pathname));
     pagina.on("pageerror", (e) => fouten.push(e.message));
     pagina.on("response", (r) => {
       if (r.status() >= 400) fouten.push([r.status(), r.url()]);
@@ -59,11 +62,22 @@ try {
     const baan = traject(boven, height, width);
     const geschiedenis = await pagina.evaluate(() => history.length);
     assert.equal(await pagina.locator("#selected-work article").count(), 23);
-    assert.equal(await pagina.locator("#webgl").count(), 0);
+    // Zonder scroll is de volledige inrichting al aangevraagd en verborgen.
+    const verkennen = pagina.locator("#verkennen");
+    await verkennen.waitFor({ state: "attached", timeout: 45000 });
+    assert.equal(await pagina.locator("#webgl").count(), 1);
+    assert.equal(await pagina.locator(".studio-laag[data-actief]").count(), 0);
+    for (const bron of [
+      "aarde.webp",
+      "autos/roadster.glb",
+      "autos/tiger.glb",
+      ...inhoud.links.map(
+        ({ vdb }) => "assets/images/volumes/" + vdb + ".ktx2",
+      ),
+    ])
+      assert.ok(bronnen.has("/warehouse/" + bron), bron);
+    assert.equal(await vlak.evaluate((el) => el.scrollTop), 0);
     await ga(boven - 3.8 * height);
-    await pagina
-      .locator("#verkennen")
-      .waitFor({ state: "attached", timeout: 45000 });
     await ga(boven - 0.78 * height);
     await foto("vlucht");
     await ga(baan.pixel(station));
@@ -72,6 +86,61 @@ try {
     await ga(baan.pixel(landing + route.stops[0]));
     await pagina.locator("#verkennen").waitFor({ state: "visible" });
     await foto("studio");
+    const knoppen = verkennen.locator("button:visible");
+    const namen = await knoppen.evaluateAll((items) =>
+      items.map((k) => k.getAttribute("aria-label")),
+    );
+    for (const { title } of inhoud.links)
+      assert.ok(namen.includes(title), title);
+    const eerste = verkennen.getByRole("button", { name: "LinkedIn" });
+    if (klein) await eerste.tap();
+    else await eerste.click();
+    const doel = baan.pixel(landing + route.haltes[0].rit);
+    await pagina.waitForFunction(
+      ([el, px]) => Math.abs(el.scrollTop - px) < 2,
+      [vlak, doel],
+    );
+    await verkennen.waitFor({ state: "hidden", timeout: 6000 });
+    await foto("linkedin");
+    if (klein) {
+      // Twee echte gebaren door de deeltjes, verticaal en horizontaal.
+      const invoer = await pagina.context().newCDPSession(pagina);
+      const vinger = (type, x, y) =>
+        invoer.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: x == null ? [] : [{ x, y, radiusX: 5, radiusY: 5 }],
+        });
+      for (const [dx, dy] of [
+        [0, -180],
+        [-180, 0],
+      ]) {
+        const x = width / 2 - dx / 2;
+        const y = height * 0.48 - dy / 2;
+        await vinger("touchStart", x, y);
+        for (let i = 1; i <= 10; i++) {
+          await pagina.waitForTimeout(20);
+          await vinger("touchMove", x + (dx * i) / 10, y + (dy * i) / 10);
+        }
+        await vinger("touchEnd");
+        if (dy)
+          await pagina.screenshot({
+            path: map + "/" + width + "-deeltjes.png",
+          });
+        await pagina.waitForTimeout(650);
+        assert.ok(
+          Math.abs((await vlak.evaluate((el) => el.scrollTop)) - doel) < 2,
+        );
+      }
+      await invoer.detach();
+    }
+    await pagina.keyboard.press("ArrowRight");
+    const tweede = baan.pixel(landing + route.haltes[1].rit);
+    await pagina.waitForFunction(
+      ([el, px]) => Math.abs(el.scrollTop - px) < 2,
+      [vlak, tweede],
+      { timeout: 5000 },
+    );
+    await pagina.waitForTimeout(1200);
     await ga(baan.pixel(laatste));
     await foto("capsule");
     await ga(baan.pixel(laatste + 0.54));
