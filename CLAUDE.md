@@ -1,6 +1,9 @@
 # bykick-portfolio
 
-Astro/Vite portfolio voor het `bykick.nl` apex-domein. Overzicht van Kick's initiatieven. Nog niet live (apex nog niet gekoppeld).
+Kicks portfolio op `www.bykick.nl` (`bykick.nl` verwijst door). React met Vite, Tailwind v4 en een studio in 3D met three.js.
+
+- De studio staat in `src/studio/`, de projecten in `src/projecten.json` en de verhalen in `src/artikelen/`.
+- Bij een wijziging aan de studio: bouwen, `npm run preview` en dan `node scripts/studio-smoke.mjs http://localhost:5180/`.
 
 ## Multi-sessie guardrails (sinds 2026-06-02)
 
